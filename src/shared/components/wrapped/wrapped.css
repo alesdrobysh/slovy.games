@@ -1,10 +1,4 @@
 .wrapped-deck {
-	--wrapped-blue: oklch(47% 0.25 276);
-	--wrapped-blue-deep: oklch(31% 0.19 276);
-	--wrapped-orange: oklch(73% 0.2 52);
-	--wrapped-yellow: oklch(94% 0.2 111);
-	--wrapped-cream: oklch(96% 0.025 84);
-	--wrapped-ink: oklch(19% 0.025 64);
 	--wrapped-slide-bg: var(--wrapped-cream);
 	--wrapped-slide-ink: var(--wrapped-ink);
 	--wrapped-card-shadow: var(--wrapped-blue-deep);

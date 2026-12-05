@@ -1,12 +1,15 @@
 import { Analytics } from "@vercel/analytics/react";
 import type { Metadata, Viewport } from "next";
 import { Literata, Wix_Madefor_Text } from "next/font/google";
+import { connection } from "next/server";
 import { Footer } from "@/app/Footer";
 import { BannerProvider } from "@/shared/components/BannerContext";
 import CookieBanner from "@/shared/components/CookieBanner";
 import ServiceWorkerRegistration from "@/shared/components/ServiceWorkerRegistration";
+import { SiteWrappedBanner } from "@/shared/components/wrapped/WrappedPromotion";
 import { ThemeProvider } from "@/shared/hooks/useTheme";
 import { PostHogProvider } from "@/shared/lib/analytics";
+import { isWrappedOpen, wrappedYearFor } from "@/shared/lib/wrapped/window";
 import "./globals.css";
 
 const wixMadeforText = Wix_Madefor_Text({
@@ -46,11 +49,15 @@ export const viewport: Viewport = {
 
 const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem('theme');var dark=t?t==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;if(dark)document.documentElement.dataset.theme='dark';}catch(e){}})();`;
 
-export default function RootLayout({
+export default async function RootLayout({
 	children,
 }: {
 	children: React.ReactNode;
 }) {
+	await connection();
+	const now = Date.now();
+	const wrappedYear = isWrappedOpen(now) ? wrappedYearFor(now) : null;
+
 	return (
 		<html
 			lang="be"
@@ -63,6 +70,9 @@ export default function RootLayout({
 				<ThemeProvider>
 					<PostHogProvider>
 						<BannerProvider>
+							{wrappedYear !== null && (
+								<SiteWrappedBanner key={wrappedYear} year={wrappedYear} />
+							)}
 							<div className="flex-1">{children}</div>
 							<Footer />
 							<CookieBanner />

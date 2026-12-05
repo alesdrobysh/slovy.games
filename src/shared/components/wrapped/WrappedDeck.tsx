@@ -10,6 +10,7 @@ import { GameSlide } from "./slides/GameSlide";
 import { HeroSlide } from "./slides/HeroSlide";
 import { ThinSlide } from "./slides/ThinSlide";
 import { useWrappedSummary } from "./useWrappedSummary";
+import "./palette.css";
 import "./wrapped.css";
 
 export interface WrappedDeckProps {
@@ -66,7 +67,7 @@ export function WrappedDeck({
 
 	return (
 		<div
-			className="wrapped-deck relative flex h-dvh flex-col overflow-hidden bg-paper"
+			className="wrapped-palette wrapped-deck relative flex h-dvh flex-col overflow-hidden bg-paper"
 			data-slide-kind={slide.kind}
 			data-slide-tone={slideTone}
 			onTouchStart={(e) => {

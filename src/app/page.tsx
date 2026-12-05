@@ -1,8 +1,11 @@
-import { isWrappedOpen } from "@/shared/lib/wrapped/window";
+import { connection } from "next/server";
+import { isWrappedOpen, wrappedYearFor } from "@/shared/lib/wrapped/window";
 import { HubPageClient } from "./HubPageClient";
 
 export default async function HubPage() {
-	const wrappedVisible = isWrappedOpen();
+	await connection();
+	const now = Date.now();
+	const wrappedYear = isWrappedOpen(now) ? wrappedYearFor(now) : null;
 
-	return <HubPageClient wrappedVisible={wrappedVisible} />;
+	return <HubPageClient wrappedYear={wrappedYear} />;
 }
