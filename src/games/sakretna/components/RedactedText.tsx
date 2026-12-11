@@ -4,6 +4,7 @@ import { Lock } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { scrollIntoVisualViewport } from "@/shared/lib/scrollIntoVisualViewport";
 import { buildArticleBlocks } from "../lib/articleStructure";
+import { lemmasForToken } from "../lib/tokenize";
 import type { ArticleToken } from "../types";
 
 interface RedactedTextProps {
@@ -44,13 +45,16 @@ export function RedactedText({
 	}, [autoScroll, highlighted]);
 
 	const isVisible = (token: ArticleToken) =>
-		token.isFree || foundLemmas.has(token.lemma ?? "");
+		token.isFree ||
+		lemmasForToken(token).some((lemma) => foundLemmas.has(lemma));
 	const renderTokens = (blockTokens: ArticleToken[], labelHidden = false) =>
 		blockTokens.map((token, index) => {
 			const key = `${token.type}-${index}-${token.text}`;
 			if (token.type === "sep") return <span key={key}>{token.text}</span>;
 			if (isVisible(token)) {
-				const isHighlighted = highlighted.includes(token.lemma ?? "");
+				const isHighlighted = lemmasForToken(token).some((lemma) =>
+					highlighted.includes(lemma)
+				);
 				return (
 					<span
 						key={key}

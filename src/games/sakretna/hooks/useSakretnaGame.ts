@@ -17,7 +17,10 @@ import {
 	saveProgress,
 } from "@/games/sakretna/lib/storage";
 import { titleTranslationLemmas } from "@/games/sakretna/lib/titleTranslations";
-import { collectLemmas } from "@/games/sakretna/lib/tokenize";
+import {
+	collectLemmaGroups,
+	collectLemmas,
+} from "@/games/sakretna/lib/tokenize";
 import type { ArticleToken, GameState, PickedArticle } from "../types";
 
 export interface UseSakretnaGameReturn {
@@ -133,6 +136,7 @@ export function useSakretnaGame(picked: PickedArticle): UseSakretnaGameReturn {
 	const lemmaSet = collectLemmas(tokens);
 	// Use the same lemmas and free-word flags as the rendered title.
 	const titleLemmaSet = collectLemmas(titleTokens.filter((t) => !t.isFree));
+	const titleLemmaGroups = collectLemmaGroups(titleTokens);
 	const translationLemmaSet = useMemo(
 		() => titleTranslationLemmas(tokens, titleTokens),
 		[tokens, titleTokens]
@@ -153,6 +157,7 @@ export function useSakretnaGame(picked: PickedArticle): UseSakretnaGameReturn {
 				rawGuess: state.currentInput,
 				tokens,
 				titleLemmas: titleLemmaSet,
+				titleLemmaGroups,
 				translationLemmas: translationLemmaSet,
 			});
 		},
@@ -161,7 +166,9 @@ export function useSakretnaGame(picked: PickedArticle): UseSakretnaGameReturn {
 				type: "USE_HINT",
 				lemma,
 				revealedCount: tokens.filter(
-					(token) => token.type === "word" && token.lemma === lemma
+					(token) =>
+						token.type === "word" &&
+						(token.lemmas?.includes(lemma) || token.lemma === lemma)
 				).length,
 				lockedLemmas: lockedLemmaSet,
 			}),

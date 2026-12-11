@@ -77,7 +77,10 @@ export function SakretnaPage({ picked }: SakretnaPageProps) {
 		setPendingHint(null);
 	};
 	const pickHintLemma = (lemma: string) => {
-		const forms = tokens.filter((t) => t.type === "word" && t.lemma === lemma);
+		const forms = tokens.filter(
+			(t) =>
+				t.type === "word" && (t.lemmas?.includes(lemma) || t.lemma === lemma)
+		);
 		if (forms.length === 0) return;
 		setPendingHint({
 			lemma,

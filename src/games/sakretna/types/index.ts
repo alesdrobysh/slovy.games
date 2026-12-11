@@ -13,6 +13,8 @@ export interface ArticleToken {
 	type: ArticleTokenType;
 	text: string;
 	lemma?: string;
+	/** All plausible lemmas for ambiguous surface forms. */
+	lemmas?: string[];
 	isFree?: boolean;
 }
 
@@ -71,6 +73,7 @@ export type GameAction =
 			rawGuess: string;
 			tokens: ArticleToken[];
 			titleLemmas: Set<string>;
+			titleLemmaGroups?: string[][];
 			/** Translations of the title, which a guess must not open. */
 			translationLemmas?: ReadonlySet<string>;
 	  }

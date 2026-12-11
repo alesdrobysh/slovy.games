@@ -76,9 +76,14 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 			}
 			if (result.lemmas.length === 0) return state;
 			const foundLemmas = [...state.foundLemmas, ...result.lemmas];
+			const titleGroups =
+				action.titleLemmaGroups ??
+				[...action.titleLemmas].map((lemma) => [lemma]);
 			const won =
-				action.titleLemmas.size > 0 &&
-				[...action.titleLemmas].every((l) => foundLemmas.includes(l));
+				titleGroups.length > 0 &&
+				titleGroups.every((group) =>
+					group.some((l) => foundLemmas.includes(l))
+				);
 			// A win reveals the whole article, the same way giving up does.
 			const revealedLemmas = won
 				? [...new Set([...foundLemmas, ...collectLemmas(action.tokens)])]

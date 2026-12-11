@@ -17,9 +17,16 @@ function getAnalyzer(): MorphAnalyzer {
 /** Lemmatize a single Belarusian word using the synchronous Node loader.
  *  Server-only — do not import from client components. */
 export function serverLemmaOf(word: string, articleId?: string): string {
+	return serverLemmasOf(word, articleId)[0];
+}
+
+/** Lemmatize a word to every plausible lemma, preserving ambiguous forms. */
+export function serverLemmasOf(word: string, articleId?: string): string[] {
 	const override = lemmaOverrideOf(word, articleId);
-	if (override) return override;
+	if (override) return [override];
 	const normalizedWord = word.toLowerCase();
-	const res = getAnalyzer().parse(normalizedWord);
-	return res?.[0]?.lemma?.toLowerCase() ?? normalizedWord;
+	const lemmas = (getAnalyzer().parse(normalizedWord) ?? []).map((res) =>
+		res.lemma.toLowerCase()
+	);
+	return lemmas.length > 0 ? [...new Set(lemmas)] : [normalizedWord];
 }

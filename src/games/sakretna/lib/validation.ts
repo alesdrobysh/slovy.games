@@ -1,7 +1,7 @@
 import type { ArticleToken, ValidationError } from "../types";
 import { normalizeLemmaWord } from "./lemmaOverrides";
 import { lemmasOf } from "./lemmatize";
-import { collectLemmas } from "./tokenize";
+import { collectLemmas, lemmasForToken } from "./tokenize";
 
 /** Normalize a player guess: trim, lowercase, drop surrounding punctuation. */
 export function normalizeGuess(raw: string): string {
@@ -73,7 +73,10 @@ export function validateGuess(
 	}
 	let revealedCount = 0;
 	for (const t of tokens) {
-		if (t.type === "word" && t.lemma && lemmas.includes(t.lemma))
+		if (
+			t.type === "word" &&
+			lemmasForToken(t).some((lemma) => lemmas.includes(lemma))
+		)
 			revealedCount += 1;
 	}
 	return { error: null, lemma: lemmas[0], lemmas, revealedCount };

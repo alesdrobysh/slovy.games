@@ -1,4 +1,5 @@
 import type { ArticleToken } from "../types";
+import { lemmasForToken } from "./tokenize";
 
 /** Letters of the Belarusian alphabet; a word with any other letter is foreign. */
 const BELARUSIAN_WORD = /^[абвгдеёжзійклмнопрстуўфхцчшыьэюя'‘’ʼ]+$/u;
@@ -119,7 +120,9 @@ export function titleTranslationLemmas(
 ): Set<string> {
 	const translations = new Set<string>();
 	const lock = (token: ArticleToken) => {
-		if (token.lemma && !token.isFree) translations.add(token.lemma);
+		if (!token.isFree) {
+			for (const lemma of lemmasForToken(token)) translations.add(lemma);
+		}
 	};
 
 	for (const segment of segments(leadParenthetical(tokens))) {
@@ -136,7 +139,9 @@ export function titleTranslationLemmas(
 	const known = new Set(
 		[
 			...titleTokens.filter((token) => token.type === "word" && !token.isFree),
-			...tokens.filter((token) => translations.has(token.lemma ?? "")),
+			...tokens.filter((token) =>
+				lemmasForToken(token).some((lemma) => translations.has(lemma))
+			),
 		].map((token) => skeleton(token.text))
 	);
 	for (const token of tokens) {

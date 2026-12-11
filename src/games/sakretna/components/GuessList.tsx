@@ -1,6 +1,7 @@
 "use client";
 
 import { lemmasOf } from "../lib/lemmatize";
+import { lemmasForToken } from "../lib/tokenize";
 import type { ArticleToken } from "../types";
 
 interface GuessListProps {
@@ -93,8 +94,10 @@ export function GuessList({
 }: GuessListProps) {
 	const hitCounts = new Map<string, number>();
 	for (const token of tokens) {
-		if (token.type === "word" && token.lemma) {
-			hitCounts.set(token.lemma, (hitCounts.get(token.lemma) ?? 0) + 1);
+		if (token.type === "word") {
+			for (const lemma of lemmasForToken(token)) {
+				hitCounts.set(lemma, (hitCounts.get(lemma) ?? 0) + 1);
+			}
 		}
 	}
 	const records = guesses.map((input, index) => {

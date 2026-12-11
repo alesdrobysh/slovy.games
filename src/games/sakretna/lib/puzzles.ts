@@ -1,5 +1,5 @@
 import articlesData from "@/games/sakretna/data/articles.json";
-import { serverLemmaOf } from "@/games/sakretna/lib/lemmatize.server";
+import { serverLemmasOf } from "@/games/sakretna/lib/lemmatize.server";
 import { tokenize } from "@/games/sakretna/lib/tokenize";
 import { SAKRETNA_EPOCH_DATE } from "@/shared/config";
 import {
@@ -30,9 +30,9 @@ export function pickForDate(date: string): PickedArticle {
 	const article = ARTICLES[safe];
 	return {
 		article,
-		tokens: tokenize(article.body, (word) => serverLemmaOf(word, article.id)),
+		tokens: tokenize(article.body, (word) => serverLemmasOf(word, article.id)),
 		titleTokens: tokenize(article.title, (word) =>
-			serverLemmaOf(word, article.id)
+			serverLemmasOf(word, article.id)
 		),
 		date,
 	};
