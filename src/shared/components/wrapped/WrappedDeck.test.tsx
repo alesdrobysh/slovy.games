@@ -51,16 +51,19 @@ describe("WrappedDeck", () => {
 		expect(await screen.findAllByTestId("wrapped-dot")).toHaveLength(6);
 	});
 
-	it("opens the share card from an intermediate slide", async () => {
+	it("previews the current slide without advancing to the recap", async () => {
 		seedPobach(SIX_DAYS);
 		render(<WrappedDeck year={2026} />);
 		await screen.findByText("2026");
 		await userEvent.keyboard("{ArrowRight}");
-		await userEvent.click(screen.getByRole("button", { name: "Падзяліцца" }));
-		expect(screen.getByTestId("wrapped-card-canvas")).toBeInTheDocument();
-		expect(screen.getAllByRole("button", { name: "Падзяліцца" })).toHaveLength(
-			1
+		await userEvent.click(
+			screen.getByRole("button", { name: "Падзяліцца слайдам" })
 		);
+		expect(await screen.findByRole("dialog")).toBeInTheDocument();
+		await userEvent.keyboard("{ArrowRight}{Escape}");
+		expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+		expect(screen.getByText("Разам за год")).toBeInTheDocument();
+		expect(screen.queryByTestId("wrapped-card-canvas")).not.toBeInTheDocument();
 	});
 
 	it("advances on right-arrow and stops at the last slide", async () => {

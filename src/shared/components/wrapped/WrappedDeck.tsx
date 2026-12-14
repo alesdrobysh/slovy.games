@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Typography } from "@/shared/components/ui/Typography";
 import { buildSlides } from "@/shared/lib/wrapped/slides";
 import { ShareCardSlide } from "./ShareCardSlide";
+import { SlideShareDialog } from "./SlideShareDialog";
 import { CalendarSlide } from "./slides/CalendarSlide";
 import { CommonSlide } from "./slides/CommonSlide";
 import { GameSlide } from "./slides/GameSlide";
@@ -31,6 +32,7 @@ export function WrappedDeck({
 	const context = useMemo(() => ({ sakretnaTitles }), [sakretnaTitles]);
 	const summary = useWrappedSummary(year, context);
 	const [index, setIndex] = useState(0);
+	const [shareFrame, setShareFrame] = useState<HTMLElement | null>(null);
 	const touchStartX = useRef<number | null>(null);
 
 	const slides = summary ? buildSlides(summary) : [];
@@ -44,14 +46,15 @@ export function WrappedDeck({
 	);
 
 	useEffect(() => {
+		if (shareFrame) return;
 		function onKey(e: KeyboardEvent) {
 			if (e.key === "ArrowRight") go(1);
 			else if (e.key === "ArrowLeft") go(-1);
 			else if (e.key === "Escape") window.location.assign("/");
 		}
-		window.addEventListener("keydown", onKey);
-		return () => window.removeEventListener("keydown", onKey);
-	}, [go]);
+		document.addEventListener("keydown", onKey);
+		return () => document.removeEventListener("keydown", onKey);
+	}, [go, shareFrame]);
 
 	// A thin deck is just the hero and the invitation slide — open on the
 	// invitation directly rather than making the player step past the hero
@@ -72,6 +75,7 @@ export function WrappedDeck({
 			data-slide-kind={slide.kind}
 			data-slide-tone={slideTone}
 			onTouchStart={(e) => {
+				if (shareFrame) return;
 				touchStartX.current = e.touches[0]?.clientX ?? null;
 			}}
 			onTouchEnd={(e) => {
@@ -109,7 +113,13 @@ export function WrappedDeck({
 						const stats = summary.perGame.find(
 							(g) => g.gameId === slide.gameId
 						);
-						return stats ? <GameSlide stats={stats} page={slide.page} /> : null;
+						return stats ? (
+							<GameSlide
+								sharing={!!shareFrame}
+								stats={stats}
+								page={slide.page}
+							/>
+						) : null;
 					})()}
 				{slide.kind === "thin" && <ThinSlide year={summary.year} />}
 				{slide.kind === "share" && <ShareCardSlide summary={summary} />}
@@ -128,9 +138,16 @@ export function WrappedDeck({
 				{!summary.isThin && slide.kind !== "share" && (
 					<button
 						type="button"
-						aria-label="Падзяліцца"
+						aria-label="Падзяліцца слайдам"
+						aria-haspopup="dialog"
 						className="wrapped-nav-button wrapped-nav-button--share"
-						onClick={() => setIndex(lastIndex)}
+						onClick={(event) =>
+							setShareFrame(
+								event.currentTarget.parentElement?.querySelector<HTMLElement>(
+									".wrapped-frame"
+								) ?? null
+							)
+						}
 					>
 						<span className="wrapped-nav-pill" aria-hidden="true">
 							<Share2 size="1em" strokeWidth={2.5} />
@@ -149,6 +166,14 @@ export function WrappedDeck({
 					</span>
 				</button>
 			</div>
+			{shareFrame && (
+				<SlideShareDialog
+					frame={shareFrame}
+					year={year}
+					page={index + 1}
+					onClose={() => setShareFrame(null)}
+				/>
+			)}
 		</div>
 	);
 }
