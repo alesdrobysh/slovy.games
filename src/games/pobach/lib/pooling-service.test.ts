@@ -70,7 +70,7 @@ describe("PoolingService", () => {
 			};
 
 			const service = new PoolingService(poolData);
-			const result = service.getWordForDay(0, 0);
+			const result = service.getWordForDay(0);
 
 			expect(result.word).toBe("historical-word");
 			expect(result.source).toBe("history");
@@ -84,9 +84,9 @@ describe("PoolingService", () => {
 			};
 
 			const service = new PoolingService(poolData);
-			const result = service.getWordForDay(5, 1); // lcgIndex = 1
+			const result = service.getWordForDay(4);
 
-			expect(result.word).toBe("pool-word2"); // index 1 % 3 = 1
+			expect(result.word).toBe("pool-word2");
 			expect(result.source).toBe("pool");
 			expect(result.isFromHistory).toBe(false);
 		});

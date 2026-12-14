@@ -108,42 +108,9 @@ describe("GameService - Hybrid Word Rotation", () => {
 
 			await gameService.initialize();
 
-			const service = gameService as any;
-			expect(service.poolingService.getRemainingPoolCount()).toBe(2);
-			expect(service.poolingService.isWordInPool("словы3")).toBe(true);
-		});
-	});
-
-	describe("LCG with Active Pool", () => {
-		test("should use active pool size for LCG parameters", async () => {
-			mockCurrentDate("2026-01-16"); // Day 1 - not in history
-
-			const mockWords = ["а", "б", "в", "г", "д", "е"];
-			const mockTargets = ["а", "б", "в", "г", "е"];
-			const mockVectors = new Int8Array(6 * 128);
-			const mockHistory = { "0": "д" }; // Only day 0 in history
-			const mockPool = ["а", "б", "в", "г"]; // 4 words in pool
-
-			const wordToIndex = new Map<string, number>();
-			mockWords.forEach((word, index) => {
-				wordToIndex.set(word.toLowerCase(), index);
-			});
-
-			mockLoadData.mockResolvedValue({
-				words: mockWords,
-				targets: mockTargets,
-				vectors: mockVectors,
-				wordToIndex,
-				history: mockHistory,
-				pool: mockPool,
-			});
-
-			await gameService.initialize();
-
-			gameService.getDailySecret(); // This triggers LCG param calculation
-
-			const lcgParams = (gameService as any).lcgParams;
-			expect(lcgParams.N).toBe(4);
+			expect([1, 2, 3, 4].map((day) => gameService.getTargetWord(day))).toEqual(
+				[mockHistory["1"], ...mockPool, mockPool[0]]
+			);
 		});
 	});
 

@@ -11,6 +11,7 @@ export interface RotationResult {
 
 export class PoolingService {
 	private poolData: PoolData;
+	private readonly firstPoolDay: number;
 
 	constructor(poolData: PoolData) {
 		// Validate basic types before processing
@@ -30,9 +31,10 @@ export class PoolingService {
 		}
 
 		this.poolData = poolData;
+		this.firstPoolDay = Object.keys(poolData.history).length;
 	}
 
-	getWordForDay(dayIndex: number, lcgIndex: number): RotationResult {
+	getWordForDay(dayIndex: number): RotationResult {
 		const dayKey = dayIndex.toString();
 
 		if (this.poolData.history[dayKey]) {
@@ -47,7 +49,10 @@ export class PoolingService {
 			throw new Error("No words available in active pool");
 		}
 
-		const poolIndex = lcgIndex % this.poolData.pool.length;
+		// History covers days 0 through firstPoolDay - 1.
+		const offset = dayIndex - this.firstPoolDay;
+		const size = this.poolData.pool.length;
+		const poolIndex = ((offset % size) + size) % size;
 		const selectedWord = this.poolData.pool[poolIndex];
 
 		return {

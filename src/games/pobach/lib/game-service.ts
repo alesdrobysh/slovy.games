@@ -1,7 +1,6 @@
 import type { GameState, GuessResult, TopWord } from "@/games/pobach/types";
 import { POBACH_EPOCH_DATE as EPOCH_DATE } from "@/shared/config";
 import { getMskDayIndex } from "@/shared/lib/timezone";
-import { findOptimalLCGParams, type LCGParams } from "./lcg-optimizer";
 import { lemmatize } from "./lemmatizer";
 import { type GameData, loadGameData } from "./load-game-data";
 import { type PoolData, PoolingService } from "./pooling-service";
@@ -16,9 +15,6 @@ export class GameService {
 
 	// Cache for daily rankings: dayIndex -> Sorted list of word indices
 	private dailyRankingsCache: Map<number, Int32Array> = new Map();
-
-	// Optimized LCG parameters for anti-spoiler word rotation
-	private lcgParams?: LCGParams;
 
 	private poolingService?: PoolingService;
 
@@ -82,7 +78,6 @@ export class GameService {
 
 	/**
 	 * Get target word for a specific day index.
-	 * Uses history if available, otherwise calculates from pool using LCG.
 	 * This is the single source of truth for word selection.
 	 */
 	private getWordForDayIndex(dayIndex: number): string {
@@ -90,29 +85,7 @@ export class GameService {
 			throw new Error("PoolingService not initialized");
 		}
 
-		// Check if day is in history first (avoids LCG calculation for historical days)
-		if (this.poolingService.isInHistory(dayIndex)) {
-			const rotationResult = this.poolingService.getWordForDay(dayIndex, 0);
-			return rotationResult.word;
-		}
-
-		// Handle edge case: pool has 0 or 1 words (no LCG needed)
-		const poolSize = this.poolingService.getRemainingPoolCount();
-		if (poolSize <= 1) {
-			const rotationResult = this.poolingService.getWordForDay(dayIndex, 0);
-			return rotationResult.word;
-		}
-
-		// Calculate LCG index for anti-spoiler word rotation from pool
-		const params = this.getOptimizedLCGParams();
-		const { A, B, N } = params;
-		const lcgIndex = (((A * dayIndex + B) % N) + N) % N;
-
-		const rotationResult = this.poolingService.getWordForDay(
-			dayIndex,
-			lcgIndex
-		);
-		return rotationResult.word;
+		return this.poolingService.getWordForDay(dayIndex).word;
 	}
 
 	public getDailySecret(): GameState {
@@ -141,28 +114,6 @@ export class GameService {
 	public getTargetWord(dayIndex: number): string {
 		this.ensureInitialized();
 		return this.getWordForDayIndex(dayIndex);
-	}
-
-	/**
-	 * Get optimized LCG parameters for the current active pool.
-	 * Uses Hull-Dobell theorem compliant parameters for maximum anti-spoiler protection.
-	 * Note: Uses activePool.length, not targets.length, for future word rotation.
-	 */
-	private getOptimizedLCGParams(): LCGParams {
-		if (!this.lcgParams) {
-			if (!this.poolingService) {
-				throw new Error("PoolingService not initialized");
-			}
-			const N = this.poolingService.getRemainingPoolCount();
-			this.lcgParams = findOptimalLCGParams(N);
-
-			console.debug("LCG optimization completed for active pool:", {
-				poolSize: N,
-				params: this.lcgParams,
-			});
-		}
-
-		return this.lcgParams;
 	}
 
 	// Pre-calculate rank for the secret word against ALL words

@@ -174,14 +174,15 @@ checkFileExists("vectors.bin");
 		fail("targets.json is missing the 'pool' field or pool is empty");
 	}
 
-	// Check that history words are in the pool
-	const historyWords = Object.values(history);
+	if (Object.keys(history).some((_, day) => !Object.hasOwn(history, day))) {
+		fail("targets.json history must be contiguous from day 0");
+	}
 	const uniquePool = new Set(pool);
-	const missingFromPool = historyWords.filter((w) => !uniquePool.has(w));
-	if (missingFromPool.length > 0) {
-		console.warn(
-			`  ⚠️  ${missingFromPool.length} history word(s) missing from pool: ${missingFromPool.slice(0, 5).join(", ")}...`
-		);
+	if (uniquePool.size !== pool.length) {
+		fail("targets.json pool contains duplicates");
+	}
+	if (Object.values(history).some((word) => uniquePool.has(word))) {
+		fail("targets.json pool contains words already in history");
 	}
 
 	ok(
