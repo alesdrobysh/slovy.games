@@ -12,7 +12,7 @@ export type ShareImageFeedback =
 
 export interface UseShareImageOptions {
 	/** Produces the PNG. Called before the share so the blob is ready. */
-	getBlob: () => Promise<Blob>;
+	getBlob: () => Blob | Promise<Blob>;
 	filename: string;
 	text: string;
 	url: string;
@@ -47,7 +47,9 @@ export function useShareImage({
 		let result: ShareImageFeedback = "failed";
 
 		try {
-			const blob = await getBlob();
+			// Keep native sharing in the tap handler when the image is ready.
+			const image = getBlob();
+			const blob = image instanceof Blob ? image : await image;
 			const file = new File([blob], filename, { type: "image/png" });
 
 			if (navigator.canShare?.({ files: [file] }) && navigator.share) {

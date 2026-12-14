@@ -1,9 +1,13 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { HistoryRecord } from "@/games/pobach/types";
 import { POBACH_EPOCH_DATE } from "@/shared/config";
 import { dayIndexForDate } from "@/shared/lib/timezone";
 import { WrappedDeck } from "./WrappedDeck";
+
+jest.mock("html-to-image", () => ({
+	toBlob: async () => new Blob(["slide"], { type: "image/png" }),
+}));
 
 function seedPobach(dates: string[]): void {
 	const history: Record<string, HistoryRecord> = {};
@@ -51,19 +55,33 @@ describe("WrappedDeck", () => {
 		expect(await screen.findAllByTestId("wrapped-dot")).toHaveLength(6);
 	});
 
-	it("previews the current slide without advancing to the recap", async () => {
-		seedPobach(SIX_DAYS);
-		render(<WrappedDeck year={2026} />);
-		await screen.findByText("2026");
-		await userEvent.keyboard("{ArrowRight}");
-		await userEvent.click(
-			screen.getByRole("button", { name: "Падзяліцца слайдам" })
-		);
-		expect(await screen.findByRole("dialog")).toBeInTheDocument();
-		await userEvent.keyboard("{ArrowRight}{Escape}");
-		expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-		expect(screen.getByText("Разам за год")).toBeInTheDocument();
-		expect(screen.queryByTestId("wrapped-card-canvas")).not.toBeInTheDocument();
+	it("opens native sharing directly for the current slide", async () => {
+		const share = jest.fn(async () => undefined);
+		const original = { share: navigator.share, canShare: navigator.canShare };
+		Object.assign(navigator, { share, canShare: () => true });
+		try {
+			seedPobach(SIX_DAYS);
+			render(<WrappedDeck year={2026} />);
+			await screen.findByText("2026");
+			await userEvent.keyboard("{ArrowRight}");
+			const button = screen.getByRole("button", { name: "Падзяліцца слайдам" });
+			await waitFor(() => expect(button).toBeEnabled());
+			await userEvent.click(button);
+			expect(share).toHaveBeenCalledWith(
+				expect.objectContaining({
+					files: [
+						expect.objectContaining({
+							name: "slovy-2026-2.png",
+							type: "image/png",
+						}),
+					],
+				})
+			);
+			expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+			expect(screen.getByText("Разам за год")).toBeInTheDocument();
+		} finally {
+			Object.assign(navigator, original);
+		}
 	});
 
 	it("advances on right-arrow and stops at the last slide", async () => {

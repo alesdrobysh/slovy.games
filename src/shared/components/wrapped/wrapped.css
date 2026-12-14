@@ -780,3 +780,18 @@
 		transition: none;
 	}
 }
+
+.wrapped-nav-button--share:disabled {
+	display: grid;
+	opacity: 0.55;
+	cursor: wait;
+}
+
+.wrapped-slide-share-error {
+	position: absolute;
+	bottom: 4rem;
+	left: 50%;
+	transform: translateX(-50%);
+	color: var(--wrapped-slide-ink);
+	white-space: nowrap;
+}

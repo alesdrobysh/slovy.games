@@ -8,13 +8,12 @@ import { SlideFrame } from "./SlideFrame";
 export interface GameSlideProps {
 	stats: GameYearStats;
 	page: 1 | 2;
-	sharing?: boolean;
 }
 
 /** The leading highlights get full-width cards; the rest pair up below. */
 const WIDE_HIGHLIGHTS = 2;
 
-export function GameSlide({ stats, page, sharing }: GameSlideProps) {
+export function GameSlide({ stats, page }: GameSlideProps) {
 	const name = gameName(stats.gameId);
 	const accent = `wrapped-game--${stats.gameId}`;
 	// Called unconditionally so switching pages does not change hook order.
@@ -33,11 +32,12 @@ export function GameSlide({ stats, page, sharing }: GameSlideProps) {
 						`${name} · ${name} · ${name}`
 					)}
 				</div>
-				<div className="wrapped-game-medallion wrapped-reveal">
+				<div
+					className="wrapped-game-medallion wrapped-reveal"
+					data-counting={shown !== stats.headline.value}
+				>
 					<Typography variant="overline">{name}</Typography>
-					<Typography variant="displayHuge">
-						{sharing ? stats.headline.value : shown}
-					</Typography>
+					<Typography variant="displayHuge">{shown}</Typography>
 					<Typography variant="caption">{stats.headline.caption}</Typography>
 				</div>
 			</SlideFrame>
