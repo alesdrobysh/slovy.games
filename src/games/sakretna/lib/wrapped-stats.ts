@@ -3,6 +3,7 @@ import type { SavedProgress } from "@/games/sakretna/types";
 import { pluralize } from "@/shared/lib/pluralize";
 import { agree } from "@/shared/lib/wrapped/format";
 import { longestStreakFromDates } from "@/shared/lib/wrapped/streaks";
+import { isWrappedGameDate } from "@/shared/lib/wrapped/window";
 import type { GameYearStats, WrappedHighlight } from "@/shared/types/wrapped";
 
 interface Win {
@@ -49,7 +50,7 @@ function emptyStats(year: number): GameYearStats {
 	};
 }
 
-/** Сакрэтна activity for one calendar year, from the finished days in
+/** Сакрэтна activity before the annual Wrapped opening, from the finished days in
  *  `datesPlayed` and each day's saved progress. Progress stores only the
  *  article id, so titles come from `titles`; a win whose title is unknown
  *  still counts, it just cannot be named. */
@@ -64,14 +65,11 @@ export function getWrappedStats(
 		return emptyStats(year);
 	}
 
-	const prefix = `${year}-`;
 	const inYear = (dates: unknown): string[] =>
 		Array.isArray(dates)
 			? [
 					...new Set(
-						dates.filter(
-							(d): d is string => typeof d === "string" && d.startsWith(prefix)
-						)
+						dates.filter((d): d is string => isWrappedGameDate(d, year))
 					),
 				].sort()
 			: [];

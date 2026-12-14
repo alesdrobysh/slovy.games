@@ -3,6 +3,7 @@ import { loadProgress, loadStats } from "@/games/valoshka/lib/storage";
 import { pluralize } from "@/shared/lib/pluralize";
 import { agree, formatDayMonth } from "@/shared/lib/wrapped/format";
 import { longestStreakFromDates } from "@/shared/lib/wrapped/streaks";
+import { isWrappedGameDate } from "@/shared/lib/wrapped/window";
 import type { GameYearStats, WrappedHighlight } from "@/shared/types/wrapped";
 
 const TOP_RANK_IDX = RANKS.length - 1;
@@ -51,7 +52,7 @@ function emptyStats(year: number): GameYearStats {
 	};
 }
 
-/** Валошка activity for one calendar year. `totalWordsFound` and
+/** Валошка activity before the annual Wrapped opening. `totalWordsFound` and
  *  `longestStreak` in storage are all-time, so both are recomputed from
  *  `perDateBest` and `datesPlayed` instead. */
 export function getWrappedStats(year: number): GameYearStats {
@@ -62,13 +63,10 @@ export function getWrappedStats(year: number): GameYearStats {
 		return emptyStats(year);
 	}
 
-	const prefix = `${year}-`;
-	// localStorage is user-writable: a non-string entry would make
-	// `startsWith` throw, so narrow to real date strings before using them.
 	const daysPlayed = [
 		...new Set(
-			(stats.datesPlayed ?? []).filter(
-				(d): d is string => typeof d === "string" && d.startsWith(prefix)
+			(stats.datesPlayed ?? []).filter((d): d is string =>
+				isWrappedGameDate(d, year)
 			)
 		),
 	].sort();

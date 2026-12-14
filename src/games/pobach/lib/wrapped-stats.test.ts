@@ -93,9 +93,14 @@ describe("pobach getWrappedStats", () => {
 		]);
 	});
 
-	it("keeps only days inside the requested year", () => {
-		seed([record("2026-12-31"), record("2027-01-01")]);
-		expect(getWrappedStats(2026).daysPlayed).toEqual(["2026-12-31"]);
+	it("includes only days in the requested year before Wrapped opens", () => {
+		seed([
+			record("2026-12-19"),
+			record("2026-12-20"),
+			record("2026-12-31"),
+			record("2027-01-01"),
+		]);
+		expect(getWrappedStats(2026).daysPlayed).toEqual(["2026-12-19"]);
 		expect(getWrappedStats(2027).daysPlayed).toEqual(["2027-01-01"]);
 	});
 

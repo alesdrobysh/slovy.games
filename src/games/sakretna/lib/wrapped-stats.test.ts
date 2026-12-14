@@ -52,11 +52,16 @@ describe("sakretna getWrappedStats", () => {
 		});
 	});
 
-	it("keeps only days inside the requested year", () => {
-		seed([game("2026-12-31", "art-1"), game("2027-01-01", "art-2")]);
+	it("includes only days in the requested year before Wrapped opens", () => {
+		seed([
+			game("2026-12-19", "art-1"),
+			game("2026-12-20", "art-2"),
+			game("2026-12-31", "art-1"),
+			game("2027-01-01", "art-2"),
+		]);
 		const stats = getWrappedStats(2026, TITLES);
-		expect(stats.daysPlayed).toEqual(["2026-12-31"]);
-		expect(stats.daysWon).toEqual(["2026-12-31"]);
+		expect(stats.daysPlayed).toEqual(["2026-12-19"]);
+		expect(stats.daysWon).toEqual(["2026-12-19"]);
 		expect(stats.headline.value).toBe(1);
 	});
 

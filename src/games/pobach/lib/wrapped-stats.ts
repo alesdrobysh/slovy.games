@@ -5,6 +5,7 @@ import { pluralize } from "@/shared/lib/pluralize";
 import { dateForDayIndex } from "@/shared/lib/timezone";
 import { agree } from "@/shared/lib/wrapped/format";
 import { longestStreakFromDates } from "@/shared/lib/wrapped/streaks";
+import { isWrappedGameDate } from "@/shared/lib/wrapped/window";
 import type { GameYearStats, WrappedHighlight } from "@/shared/types/wrapped";
 
 /** The word guessed in the most games, counting each game once. */
@@ -73,7 +74,7 @@ function emptyStats(year: number): GameYearStats {
 	};
 }
 
-/** Побач activity for one calendar year, derived from the dated history
+/** Побач activity before the annual Wrapped opening, derived from the dated history
  *  records — never from `stats`, which is an all-time aggregate. */
 export function getWrappedStats(year: number): GameYearStats {
 	let history: ReturnType<typeof getHistory>;
@@ -83,7 +84,6 @@ export function getWrappedStats(year: number): GameYearStats {
 		return emptyStats(year);
 	}
 
-	const prefix = `${year}-`;
 	let inYear: Array<{ record: HistoryRecord; date: string }>;
 	try {
 		inYear = history
@@ -94,7 +94,7 @@ export function getWrappedStats(year: number): GameYearStats {
 					.toISOString()
 					.slice(0, 10),
 			}))
-			.filter(({ date }) => date.startsWith(prefix))
+			.filter(({ date }) => isWrappedGameDate(date, year))
 			.sort((a, b) => a.date.localeCompare(b.date));
 	} catch {
 		return emptyStats(year);

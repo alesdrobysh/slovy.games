@@ -47,6 +47,19 @@ describe("valoshka getWrappedStats", () => {
 		]);
 	});
 
+	it("excludes words and wins from opening day onwards", () => {
+		seed({
+			datesPlayed: ["2026-12-19", "2026-12-20"],
+			perDateBest: {
+				"2026-12-19": { rankIdx: 1, foundCount: 3 },
+				"2026-12-20": { rankIdx: RANKS.length - 1, foundCount: 50 },
+			},
+		});
+		const stats = getWrappedStats(2026);
+		expect(stats.daysPlayed).toEqual(["2026-12-19"]);
+		expect(stats.daysWon).toEqual([]);
+		expect(stats.headline.value).toBe(3);
+	});
 	it("computes the in-year streak", () => {
 		seed({ datesPlayed: ["2026-08-01", "2026-08-02", "2026-08-09"] });
 		expect(getWrappedStats(2026).longestStreakInYear).toBe(2);

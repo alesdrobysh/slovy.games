@@ -3,6 +3,15 @@ const MSK_OFFSET_MS = 3 * 60 * 60 * 1000; // UTC+3, no DST
 /** Reveal window, as `MM-DD` in Minsk time. Closes at the end of `close`. */
 export const WRAPPED_WINDOW = { open: "12-20", close: "01-10" } as const;
 
+/** Include game dates from January 1 up to, but excluding, opening day. */
+export function isWrappedGameDate(date: unknown, year: number): date is string {
+	return (
+		typeof date === "string" &&
+		date >= `${year}-01-01` &&
+		date < `${year}-${WRAPPED_WINDOW.open}`
+	);
+}
+
 /** The Minsk wall-clock date of `nowMs`, as UTC parts of a shifted Date. */
 function mskParts(nowMs: number): { year: number; monthDay: string } {
 	const d = new Date(nowMs + MSK_OFFSET_MS);
