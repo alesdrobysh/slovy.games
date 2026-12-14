@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Typography } from "@/shared/components/ui/Typography";
 import { buildSlides } from "@/shared/lib/wrapped/slides";
@@ -121,7 +122,7 @@ export function WrappedDeck({
 					disabled={index === 0}
 				>
 					<span className="wrapped-nav-pill" aria-hidden="true">
-						←
+						<ArrowLeft size="1em" strokeWidth={2.5} />
 					</span>
 				</button>
 				<button
@@ -132,7 +133,7 @@ export function WrappedDeck({
 					disabled={index === lastIndex}
 				>
 					<span className="wrapped-nav-pill" aria-hidden="true">
-						→
+						<ArrowRight size="1em" strokeWidth={2.5} />
 					</span>
 				</button>
 			</div>
