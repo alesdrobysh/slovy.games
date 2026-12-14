@@ -209,7 +209,9 @@
 .wrapped-deck .wrapped-stat-card {
 	min-height: 8.75rem;
 	justify-content: center;
-	overflow-wrap: anywhere;
+	overflow-wrap: normal;
+	word-break: normal;
+	hyphens: none;
 	border-radius: 0;
 	background: var(--wrapped-yellow);
 	color: var(--wrapped-blue-deep);

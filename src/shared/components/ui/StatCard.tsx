@@ -1,3 +1,6 @@
+"use client";
+
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 import { Typography } from "@/shared/components/ui/Typography";
 
 export interface StatCardProps {
@@ -27,6 +30,40 @@ function wrappedValueVariant(value: string | number, prominent: boolean) {
 	return longest > LONG_WORD ? "displaySm" : "metric";
 }
 
+/** Measure the widest unbreakable word at the normal typography size.
+ * Zoom the wrapper only when it cannot fit, keeping normal line wrapping. */
+function FitWords({ children }: { children: ReactNode }) {
+	const ref = useRef<HTMLDivElement>(null);
+	useLayoutEffect(() => {
+		const box = ref.current;
+		if (!box || typeof ResizeObserver === "undefined") return;
+		const text = box.firstElementChild as HTMLElement;
+		function fitWords() {
+			if (!box?.clientWidth) return;
+			text.style.zoom = "";
+			text.style.width = "min-content";
+			const needed = text.offsetWidth;
+			text.style.width = "";
+			if (needed > box.clientWidth) {
+				text.style.zoom = String((box.clientWidth - 1) / needed);
+			}
+		}
+		fitWords();
+		const observer = new ResizeObserver(fitWords);
+		observer.observe(box);
+		document.fonts?.addEventListener("loadingdone", fitWords);
+		return () => {
+			observer.disconnect();
+			document.fonts?.removeEventListener("loadingdone", fitWords);
+		};
+	});
+	return (
+		<div ref={ref} className="min-w-0">
+			<div>{children}</div>
+		</div>
+	);
+}
+
 export function StatCard({
 	label,
 	value,
@@ -37,6 +74,8 @@ export function StatCard({
 	appearance = "default",
 }: StatCardProps) {
 	const wrapped = appearance === "wrapped";
+	const fitWords = (node: ReactNode) =>
+		wrapped ? <FitWords>{node}</FitWords> : node;
 	const valueVariant = wrapped
 		? wrappedValueVariant(value, prominent)
 		: "heading";
@@ -44,18 +83,18 @@ export function StatCard({
 		<div
 			className={`flex flex-col gap-flow-xs p-inset-md ${wrapped ? "" : "rounded-2xl bg-card text-ink ring-1 ring-rule"} ${className ?? ""}`}
 		>
-			<Typography variant="overline">{label}</Typography>
-			<Typography variant={valueVariant}>{value}</Typography>
-			{caption && <Typography variant="label">{caption}</Typography>}
+			{fitWords(<Typography variant="overline">{label}</Typography>)}
+			{fitWords(<Typography variant={valueVariant}>{value}</Typography>)}
+			{caption && fitWords(<Typography variant="label">{caption}</Typography>)}
 			{words && words.length > 0 && (
 				<div className="flex flex-wrap justify-center gap-flow-sm">
 					{words.map((word) => (
-						<span
+						<div
 							key={word}
-							className="rounded-full border border-current px-inset-xs py-flow-xs"
+							className="max-w-full rounded-full border border-current px-inset-xs py-flow-xs"
 						>
-							<Typography variant="displaySm">{word}</Typography>
-						</span>
+							{fitWords(<Typography variant="displaySm">{word}</Typography>)}
+						</div>
 					))}
 				</div>
 			)}
