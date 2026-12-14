@@ -582,6 +582,11 @@
 	left: 1rem;
 }
 
+.wrapped-nav-button--share {
+	left: 50%;
+	transform: translateX(-50%);
+}
+
 .wrapped-nav-button--next {
 	right: 1rem;
 }

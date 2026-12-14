@@ -1,11 +1,5 @@
 import type { GameYearStats, WrappedSummary } from "@/shared/types/wrapped";
-import {
-	CARD,
-	cardFontStacks,
-	fitText,
-	shareWords,
-	yearHeatCells,
-} from "./share-card";
+import { CARD, cardFontStacks, fitText, shareWords } from "./share-card";
 
 /** Fake metrics: 10px of width per character per 100px of font size. */
 function fakeCtx() {
@@ -70,6 +64,25 @@ describe("shareWords", () => {
 		};
 	}
 
+	it("features the longest Валошка find instead of the most frequent one", () => {
+		const summary = {
+			perGame: [
+				game("valoshka", [
+					{ key: "favoriteWord", label: "Частая знаходка", value: "вада" },
+					{
+						key: "collection",
+						label: "Асабістая калекцыя",
+						value: 2,
+						words: ["падарожжа", "вада"],
+					},
+				]),
+			],
+		} as WrappedSummary;
+		expect(shareWords(summary)).toEqual([
+			{ game: "Валошка", value: "падарожжа", caption: "найдаўжэйшая знаходка" },
+		]);
+	});
+
 	it("takes one signature highlight per game, in deck order", () => {
 		const summary = {
 			perGame: [
@@ -87,15 +100,5 @@ describe("shareWords", () => {
 			{ game: "Побач", value: "мова", caption: "любімая здагадка" },
 			{ game: "Сакрэтна", value: "Мінск", caption: "лепшае расследаванне" },
 		]);
-	});
-});
-
-describe("yearHeatCells", () => {
-	it("leads with blanks up to the first Monday and covers every day", () => {
-		// 1 January 2026 is a Thursday.
-		const cells = yearHeatCells(2026, { "2026-01-01": 2, "2026-12-31": 5 });
-		expect(cells.slice(0, 4)).toEqual([null, null, null, 2]);
-		expect(cells).toHaveLength(3 + 365);
-		expect(cells[cells.length - 1]).toBe(3);
 	});
 });

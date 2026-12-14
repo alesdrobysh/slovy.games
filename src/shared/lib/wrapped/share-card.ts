@@ -1,5 +1,5 @@
 import type { GameId } from "@/shared/config";
-import { pluralize } from "@/shared/lib/pluralize";
+import { dictReady, pluralize } from "@/shared/lib/pluralize";
 import type { WrappedSummary } from "@/shared/types/wrapped";
 import { gameName } from "./format";
 
@@ -19,7 +19,6 @@ const CARD_COLORS = {
 	cream: "#faf1df",
 	ink: "#1c1108",
 	pattern: "rgba(242, 246, 38, 0.08)",
-	heat: ["rgba(36, 3, 141, 0.08)", "#baade0", "#7b69e1", "#24038d"],
 } as const;
 
 /** The largest size at or below `startPx` at which `text` fits `maxWidth`,
@@ -81,7 +80,7 @@ async function preloadFonts(display: string, body: string): Promise<void> {
 /** The highlight each game contributes to "Мае словы года". */
 const SHARE_WORD_KEYS: Partial<Record<GameId, string>> = {
 	pobach: "favoriteGuess",
-	valoshka: "favoriteWord",
+	valoshka: "collection",
 	sakretna: "bestWin",
 };
 
@@ -96,6 +95,19 @@ export function shareWords(summary: WrappedSummary): ShareWord[] {
 		const highlight = g.highlights.find(
 			(h) => h.key === SHARE_WORD_KEYS[g.gameId]
 		);
+		if (g.gameId === "valoshka") {
+			// The collection is sorted longest first, then alphabetically.
+			const value = highlight?.words?.[0];
+			return value
+				? [
+						{
+							game: gameName(g.gameId),
+							value,
+							caption: "найдаўжэйшая знаходка",
+						},
+					]
+				: [];
+		}
 		return highlight
 			? [
 					{
@@ -106,27 +118,6 @@ export function shareWords(summary: WrappedSummary): ShareWord[] {
 				]
 			: [];
 	});
-}
-
-/** Games-per-day levels for every day of `year`, preceded by blanks so the
- *  first column starts on Monday. `null` is a blank. */
-export function yearHeatCells(
-	year: number,
-	gamesPerDay: Record<string, number>
-): Array<number | null> {
-	const jan1 = new Date(Date.UTC(year, 0, 1));
-	const cells: Array<number | null> = Array((jan1.getUTCDay() + 6) % 7).fill(
-		null
-	);
-	for (
-		const d = new Date(jan1);
-		d.getUTCFullYear() === year;
-		d.setUTCDate(d.getUTCDate() + 1)
-	) {
-		const count = gamesPerDay[d.toISOString().slice(0, 10)] ?? 0;
-		cells.push(Math.min(count, CARD_COLORS.heat.length - 1));
-	}
-	return cells;
 }
 
 /** The burst outline shared with the hero slide, as fractions of its box. */
@@ -244,49 +235,67 @@ function fitValue(
 	return { lines, size };
 }
 
+function paper(
+	ctx: CanvasRenderingContext2D,
+	x: number,
+	y: number,
+	w: number,
+	h: number,
+	{ bg, ink, tilt }: { bg: string; ink: string; tilt: number }
+): void {
+	ctx.translate(x, y);
+	ctx.rotate((tilt * Math.PI) / 180);
+	ctx.fillStyle = CARD_COLORS.blueDeep;
+	ctx.fillRect(-w / 2 + 12, -h / 2 + 12, w, h);
+	ctx.fillStyle = bg;
+	ctx.fillRect(-w / 2, -h / 2, w, h);
+	ctx.fillStyle = ink;
+	ctx.textAlign = "center";
+	ctx.textBaseline = "middle";
+}
+
 function drawWordCard(
 	ctx: CanvasRenderingContext2D,
 	word: ShareWord,
-	x: number,
-	palette: { bg: string; ink: string; tilt: number },
+	index: number,
+	count: number,
 	fonts: { display: string; body: string }
 ): void {
-	const w = 300;
-	const h = 190;
-	const top = 1180;
+	const step = 720 / count;
+	const h = Math.min(step, 550);
+	const w = 914;
 	ctx.save();
-	ctx.translate(x + w / 2, top + h / 2);
-	ctx.rotate((palette.tilt * Math.PI) / 180);
-	ctx.fillStyle = CARD_COLORS.blueDeep;
-	ctx.fillRect(-w / 2 + 12, -h / 2 + 12, w, h);
-	ctx.fillStyle = palette.bg;
-	ctx.fillRect(-w / 2, -h / 2, w, h);
-
-	ctx.fillStyle = palette.ink;
-	ctx.textAlign = "center";
-	ctx.textBaseline = "middle";
-
-	setTracking(ctx, 4.8);
-	ctx.font = `500 24px ${fonts.body}`;
-	ctx.fillText(word.game.toUpperCase(), 0, -62);
+	paper(
+		ctx,
+		index === 1 ? 562 : 518,
+		1070 + (index - (count - 1) / 2) * step,
+		w,
+		h,
+		WORD_CARD_PALETTES[index]
+	);
+	setTracking(ctx, 5);
+	ctx.font = `800 32px ${fonts.body}`;
+	ctx.fillText(word.game.toUpperCase(), 0, -h / 2 + 48);
 	setTracking(ctx, 0);
-
 	const { lines, size } = fitValue(
 		ctx,
 		word.value,
-		w - 40,
-		84,
-		48,
+		w - 80,
+		Math.min(208, h - 144),
+		Math.min(88, Math.floor((h - 148) / 2)),
 		fonts.display
 	);
 	ctx.font = `italic 500 ${size}px ${fonts.display}`;
-	const lineH = size * 0.95;
 	lines.forEach((line, i) => {
-		ctx.fillText(line, 0, (i - (lines.length - 1) / 2) * lineH + 2);
+		ctx.fillText(
+			line,
+			0,
+			(i - (lines.length - 1) / 2) * size * 1.08 - 3,
+			w - 80
+		);
 	});
-
-	ctx.font = `400 24px ${fonts.body}`;
-	ctx.fillText(word.caption, 0, 64);
+	ctx.font = `500 34px ${fonts.body}`;
+	ctx.fillText(word.caption, 0, h / 2 - 47, w - 70);
 	ctx.restore();
 }
 
@@ -303,7 +312,7 @@ export async function drawWrappedCard(
 ): Promise<void> {
 	const fonts = cardFontStacks();
 	const { display, body } = fonts;
-	await preloadFonts(display, body);
+	await Promise.all([preloadFonts(display, body), dictReady]);
 
 	ctx.fillStyle = CARD_COLORS.blue;
 	ctx.fillRect(0, 0, CARD.w, CARD.h);
@@ -327,94 +336,90 @@ export async function drawWrappedCard(
 	ctx.textAlign = "center";
 	ctx.textBaseline = "alphabetic";
 
-	ctx.fillStyle = CARD_COLORS.cream;
-	setTracking(ctx, 8);
-	ctx.font = `500 40px ${body}`;
-	ctx.fillText("ГОД У СЛОВАХ", CARD.w / 2, 272);
-	setTracking(ctx, 0);
+	const { cream, orange, yellow, blueDeep } = CARD_COLORS;
+	ctx.fillStyle = cream;
+	ctx.font = `italic 500 106px ${display}`;
+	ctx.fillText("Год у", 288, 309);
+	ctx.fillText("словах", 288, 408);
+	ctx.fillStyle = yellow;
+	ctx.font = `500 126px ${display}`;
+	ctx.fillText(String(summary.year), 288, 546);
 
-	ctx.fillStyle = CARD_COLORS.yellow;
-	ctx.font = `italic 500 230px ${display}`;
-	ctx.fillText(String(summary.year), CARD.w / 2, 470);
-
-	// Burst with its offset shadow, holding the active-day count.
-	fillBurst(ctx, 274, 529, 580, CARD_COLORS.orange);
-	fillBurst(ctx, 250, 505, 580, CARD_COLORS.yellow);
+	fillBurst(ctx, 552, 157, 490, orange);
+	fillBurst(ctx, 536, 141, 490, yellow);
 	const days = summary.activeDays.length;
-	const burstCx = 250 + 290;
-	ctx.fillStyle = CARD_COLORS.blueDeep;
-	const daysSize = fitText(ctx, String(days), 420, 230, display);
+	ctx.fillStyle = blueDeep;
+	const daysSize = fitText(ctx, String(days), 312, 184, display);
 	ctx.font = `500 ${daysSize}px ${display}`;
-	ctx.fillText(String(days), burstCx, 505 + 330);
-	ctx.fillStyle = CARD_COLORS.ink;
-	ctx.font = `italic 400 42px ${body}`;
-	ctx.fillText(`${pluralize(days, "дзень")} са словамі`, burstCx, 505 + 400);
+	ctx.fillText(String(days), 781, 416);
+	ctx.font = `500 34px ${body}`;
+	ctx.fillText(`${pluralize(days, "дзень")} са словамі`, 781, 471);
 
 	const words = shareWords(summary);
-	if (words.length > 0) {
-		ctx.fillStyle = CARD_COLORS.cream;
-		setTracking(ctx, 6);
-		ctx.font = `500 30px ${body}`;
-		ctx.fillText("МАЕ СЛОВЫ ГОДА", CARD.w / 2, 1158);
-		setTracking(ctx, 0);
-
-		const total = words.length * 300 + (words.length - 1) * 30;
-		let x = (CARD.w - total) / 2;
-		words.forEach((word, i) => {
-			drawWordCard(ctx, word, x, WORD_CARD_PALETTES[i % 3], fonts);
-			x += 330;
-		});
-	}
-
-	// Longest streak over the year's heatmap.
-	ctx.save();
-	ctx.translate(60 + 480, 1420 + 120);
-	ctx.rotate((-1 * Math.PI) / 180);
-	ctx.fillStyle = CARD_COLORS.blueDeep;
-	ctx.fillRect(-480 + 14, -120 + 14, 960, 240);
-	ctx.fillStyle = CARD_COLORS.cream;
-	ctx.fillRect(-480, -120, 960, 240);
-
-	ctx.fillStyle = CARD_COLORS.blueDeep;
-	ctx.textBaseline = "alphabetic";
-	ctx.textAlign = "left";
-	setTracking(ctx, 5.2);
-	ctx.font = `500 26px ${body}`;
-	ctx.fillText("НАЙДАЎЖЭЙШАЯ СЕРЫЯ", -452, -50);
+	ctx.fillStyle = cream;
+	setTracking(ctx, 6);
+	ctx.font = `800 36px ${body}`;
+	ctx.fillText(
+		words.length === 1
+			? "МАЁ СЛОВА ГОДА"
+			: words.length
+				? "МАЕ СЛОВЫ ГОДА"
+				: "МАЕ ГУЛЬНІ",
+		540,
+		664
+	);
 	setTracking(ctx, 0);
-	ctx.textAlign = "right";
-	const streak = summary.longestStreakAnyGame;
-	ctx.font = `500 60px ${display}`;
-	ctx.fillText(`${streak} ${pluralize(streak, "дзень")}`, 452, -46);
-
-	const cells = yearHeatCells(summary.year, summary.gamesPerDay);
-	const cell = 14;
-	const step = cell + 3;
-	const cols = Math.ceil(cells.length / 7);
-	const gridX = -((cols * step - 3) / 2);
-	const gridY = -14;
-	cells.forEach((level, i) => {
-		if (level === null) return;
-		const x = gridX + Math.floor(i / 7) * step;
-		const y = gridY + (i % 7) * step;
-		ctx.fillStyle = CARD_COLORS.heat[level];
-		if (typeof ctx.roundRect !== "function") {
-			ctx.fillRect(x, y, cell, cell);
-			return;
-		}
-		ctx.beginPath();
-		ctx.roundRect(x, y, cell, cell, 3);
-		ctx.fill();
+	const cards = words.length
+		? words
+		: summary.perGame.map((g) => ({
+				game: gameName(g.gameId),
+				value: String(g.daysPlayed.length),
+				caption: "дзён у гульні",
+			}));
+	cards.forEach((word, i) => {
+		drawWordCard(ctx, word, i, cards.length, fonts);
 	});
-	ctx.restore();
+
+	const wins = summary.perGame.reduce((sum, g) => sum + g.daysWon.length, 0);
+	const streak = summary.longestStreakAnyGame;
+	const stats = [
+		{
+			label: "ДЗЁН ЗАПАР",
+			value: String(streak),
+			bg: yellow,
+			tilt: 1.5,
+		},
+		wins
+			? { label: "ПЕРАМОГІ", value: String(wins), bg: orange, tilt: -1.5 }
+			: {
+					label: "ГУЛЬНЯЎ ЗА ГОД",
+					value: String(
+						summary.perGame.reduce((sum, g) => sum + g.daysPlayed.length, 0)
+					),
+					bg: orange,
+					tilt: -1.5,
+				},
+	];
+	stats.forEach(({ label, value, bg, tilt }, i) => {
+		ctx.save();
+		paper(ctx, 302 + i * 476, 1586, 456, 216, { bg, ink: blueDeep, tilt });
+		setTracking(ctx, 4);
+		ctx.font = `800 32px ${body}`;
+		ctx.fillText(label, 0, -53);
+		setTracking(ctx, 0);
+		const size = fitText(ctx, value, 394, 96, display);
+		ctx.font = `500 ${size}px ${display}`;
+		ctx.fillText(value, 0, 24);
+		ctx.restore();
+	});
 
 	ctx.textAlign = "center";
 	ctx.textBaseline = "alphabetic";
 	ctx.fillStyle = CARD_COLORS.cream;
-	ctx.font = `400 44px ${body}`;
-	ctx.fillText("slovy.games", CARD.w / 2, 1740);
+	ctx.font = `500 44px ${body}`;
+	ctx.fillText("slovy.games", CARD.w / 2, 1778);
 
-	drawRibbon(ctx, body, 1800, 220);
+	drawRibbon(ctx, body, 1830, 220);
 }
 
 /** Render the card off-screen and return it as a PNG blob. */

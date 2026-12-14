@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Share2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Typography } from "@/shared/components/ui/Typography";
 import { buildSlides } from "@/shared/lib/wrapped/slides";
@@ -125,6 +125,18 @@ export function WrappedDeck({
 						<ArrowLeft size="1em" strokeWidth={2.5} />
 					</span>
 				</button>
+				{!summary.isThin && slide.kind !== "share" && (
+					<button
+						type="button"
+						aria-label="Падзяліцца"
+						className="wrapped-nav-button wrapped-nav-button--share"
+						onClick={() => setIndex(lastIndex)}
+					>
+						<span className="wrapped-nav-pill" aria-hidden="true">
+							<Share2 size="1em" strokeWidth={2.5} />
+						</span>
+					</button>
+				)}
 				<button
 					type="button"
 					aria-label="Далей"
