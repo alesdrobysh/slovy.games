@@ -1,18 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { formatToday } from "@/shared/lib/formatDate";
-import { msUntilNextMskMidnight } from "@/shared/lib/timezone";
+import { formatDateBel } from "@/shared/lib/formatDate";
+import {
+	getMskDateString,
+	msUntilNextMskMidnight,
+} from "@/shared/lib/timezone";
 
 /** Keep static HTML independent of the build date and follow Minsk midnight. */
-export function useTodayLabel(): string {
-	const [label, setLabel] = useState("");
+export function useMinskDate(): string {
+	const [date, setDate] = useState("");
 
 	useEffect(() => {
 		let timer: ReturnType<typeof setTimeout>;
 		function update() {
 			clearTimeout(timer);
-			setLabel(formatToday());
+			setDate(getMskDateString());
 			timer = setTimeout(update, msUntilNextMskMidnight());
 		}
 
@@ -26,5 +29,10 @@ export function useTodayLabel(): string {
 		};
 	}, []);
 
-	return label;
+	return date;
+}
+
+export function useTodayLabel(): string {
+	const date = useMinskDate();
+	return date ? formatDateBel(date) : "";
 }

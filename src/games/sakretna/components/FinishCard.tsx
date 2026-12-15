@@ -5,7 +5,9 @@ import { Button } from "@/shared/components/ui/Button";
 import { Typography } from "@/shared/components/ui/Typography";
 import { SAKRETNA_EPOCH_DATE } from "@/shared/config";
 import { useShare } from "@/shared/hooks/useShare";
+import { formatFullDateBel } from "@/shared/lib/formatDate";
 import { dayIndexForDate } from "@/shared/lib/timezone";
+import { formatAttempts } from "../lib/formatAttempts";
 import type { Article, SavedProgress } from "../types";
 
 interface FinishCardProps {
@@ -45,9 +47,11 @@ export function buildShareText(
 		? `https://slovy.games/sakretna/day/${progress.date}`
 		: "https://slovy.games/sakretna";
 	return [
-		`Сакрэтна ${number ? `#${number}` : "· вольная гульня"} · ${progress.date}`,
+		daily
+			? `Сакрэтна #${number} · ${formatFullDateBel(progress.date)}`
+			: "Сакрэтна · вольная гульня",
 		pattern,
-		`${mode === "win" ? "Адгадана" : "Здача"} · ${guesses} спроб · падказка: ${progress.hintsUsed > 0 ? "так" : "не"} · ${shareDuration(progress)}`,
+		`${mode === "win" ? "Адгадана" : "Здача"} · ${formatAttempts(guesses)} · падказка: ${progress.hintsUsed > 0 ? "так" : "не"} · ${shareDuration(progress)}`,
 		link,
 	].join("\n");
 }

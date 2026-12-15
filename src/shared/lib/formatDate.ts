@@ -15,6 +15,11 @@ const MONTHS = [
 	"снежня",
 ];
 
+export function formatFullDateBel(isoDate: string): string {
+	const [year, month, day] = isoDate.split("-").map(Number);
+	return `${day} ${MONTHS[month - 1]} ${year} г.`;
+}
+
 const WEEKDAYS = ["нд", "пн", "аў", "ср", "чц", "пт", "сб"];
 
 /** "2026-10-02" → "пт, 2 кастрычніка" */

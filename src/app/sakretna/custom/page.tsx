@@ -10,7 +10,7 @@ export default function CustomArticlePage() {
 	return (
 		<>
 			<Nav />
-			<main className="mx-auto max-w-3xl px-5 sm:px-8 py-page-py flex flex-col gap-inset-lg">
+			<main className="mx-auto w-full wrap-anywhere max-w-3xl px-5 sm:px-8 py-page-py flex flex-col gap-inset-lg">
 				<header className="flex flex-col gap-flow-xs">
 					<Typography variant="overline" as="span" className="text-sakretna">
 						Сакрэтна · Свой артыкул
@@ -19,9 +19,7 @@ export default function CustomArticlePage() {
 						Выберыце артыкул з нашай калекцыі
 					</Typography>
 					<Typography variant="body" className="text-ink-muted">
-						Каб пагуляць са сваім артыкулам з Вікіпедыі, выберыце яго са спісу.
-						Мы падрыхтавалі ўступы да некалькіх дзесяткаў артыкулаў пра
-						Беларусь.
+						Адгадайце назву аднаго з артыкулаў беларускай Вікіпедыі.
 					</Typography>
 				</header>
 				<ul className="flex flex-col gap-flow-sm">
@@ -39,9 +37,10 @@ export default function CustomArticlePage() {
 									{a.title}
 								</Typography>
 								<Typography variant="label" as="p" className="text-ink-soft">
-									{a.source.replace(
-										"https://be.wikipedia.org/wiki/",
-										"be.wikipedia.org › "
+									be.wikipedia.org ›{" "}
+									{decodeURIComponent(a.source.split("/wiki/")[1]).replaceAll(
+										"_",
+										" "
 									)}
 								</Typography>
 							</Link>

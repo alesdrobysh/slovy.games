@@ -13,16 +13,13 @@ import { Button } from "@/shared/components/ui/Button";
 import { StatCard } from "@/shared/components/ui/StatCard";
 import { Typography } from "@/shared/components/ui/Typography";
 import { useShare } from "@/shared/hooks/useShare";
-import { pluralize } from "@/shared/lib/pluralize";
+import { useMinskDate } from "@/shared/hooks/useTodayLabel";
+import { formatFullDateBel } from "@/shared/lib/formatDate";
+import { formatAttempts } from "../lib/formatAttempts";
 
-function formatDateLabel(date: string): string {
-	const today = new Date().toISOString().slice(0, 10);
-	if (date === today) return "Сёння";
-	return new Date(`${date}T00:00:00Z`).toLocaleDateString("be-BY", {
-		day: "numeric",
-		month: "long",
-		year: "numeric",
-	});
+function formatDateLabel(date: string, today: string): string {
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return "Вольная гульня";
+	return date === today ? "Сёння" : formatFullDateBel(date);
 }
 
 export function formatDuration(progress: SavedProgress): string {
@@ -39,10 +36,10 @@ export function formatDuration(progress: SavedProgress): string {
 	return minutes > 0 ? `${minutes} хв ${seconds % 60} с` : `${seconds} с`;
 }
 
-function recentCalendar(days: number): string[] {
+function recentCalendar(today: string, days: number): string[] {
 	const result: string[] = [];
-	const cursor = new Date();
-	cursor.setUTCHours(0, 0, 0, 0);
+	if (!today) return result;
+	const cursor = new Date(`${today}T00:00:00Z`);
 	for (let offset = days - 1; offset >= 0; offset--) {
 		const date = new Date(cursor);
 		date.setUTCDate(cursor.getUTCDate() - offset);
@@ -75,7 +72,8 @@ export function SakretnaStatsPage() {
 		[stats.datesPlayed]
 	);
 	const wonDates = useMemo(() => new Set(stats.datesWon), [stats.datesWon]);
-	const calendar = useMemo(() => recentCalendar(28), []);
+	const today = useMinskDate();
+	const calendar = useMemo(() => recentCalendar(today, 28), [today]);
 	const shareText = useMemo(
 		() =>
 			[
@@ -131,8 +129,8 @@ export function SakretnaStatsPage() {
 							<span
 								key={date}
 								role="img"
-								title={`${formatDateLabel(date)}: ${won ? "перамога" : played ? "здача" : "не гулялі"}`}
-								aria-label={`${formatDateLabel(date)}: ${won ? "перамога" : played ? "здача" : "не гулялі"}`}
+								title={`${formatDateLabel(date, today)}: ${won ? "перамога" : played ? "здача" : "не гулялі"}`}
+								aria-label={`${formatDateLabel(date, today)}: ${won ? "перамога" : played ? "здача" : "не гулялі"}`}
 								className={`aspect-square rounded-md ring-1 ring-rule ${won ? "bg-sakretna" : played ? "bg-ink-muted" : "bg-card"}`}
 							/>
 						);
@@ -174,11 +172,12 @@ export function SakretnaStatsPage() {
 							>
 								<div>
 									<p className="font-semibold text-ink">
-										{formatDateLabel(game.date)}
+										{formatDateLabel(game.date, today)}
 									</p>
 									<p className="text-sm text-ink-muted">
-										{game.won ? "Перамога" : "Здача"} · {game.guesses.length}{" "}
-										спроб · {game.hintsUsed ? "з падказкай" : "без падказкі"}
+										{game.won ? "Перамога" : "Здача"} ·{" "}
+										{formatAttempts(game.guesses.length)} ·{" "}
+										{game.hintsUsed ? "з падказкай" : "без падказкі"}
 									</p>
 								</div>
 								<span className="text-sm text-ink-muted whitespace-nowrap">
@@ -205,7 +204,7 @@ export function SakretnaStatsPage() {
 						aria-live="polite"
 						className="absolute -top-10 left-1/2 -translate-x-1/2 px-inset-sm py-flow-sm rounded-lg bg-ink text-paper text-xs font-medium whitespace-nowrap shadow-lg"
 					>
-						{pluralize(1, "скапіравана", "nominative")}
+						Скапіравана
 					</div>
 				)}
 			</div>
