@@ -10,15 +10,47 @@ import {
 	ListChecks,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { formatDateBel } from "@/shared/lib/formatDate";
+import {
+	getMskDateString,
+	msUntilNextMskMidnight,
+} from "@/shared/lib/timezone";
 import { entries } from "./entries";
+import type { dailyPuzzle } from "./schedule";
 
 const keyboard = ["йцукенгшўзх", "фывапролджэ", "ячсмітьбюё"];
 const alphabet = keyboard.join("");
-type Props = { grids: string[]; clues: Record<string, string> };
+type Props = ReturnType<typeof dailyPuzzle>;
 
-export function Mini({ grids, clues }: Props) {
-	const [index, setIndex] = useState(0);
+export function Mini({
+	date,
+	today,
+	selected,
+	grid,
+	clues,
+	storageKey,
+}: Props) {
+	const router = useRouter();
+	const isToday = today === selected;
+	useEffect(() => {
+		if (!isToday) return;
+		let timer: ReturnType<typeof setTimeout>;
+		function update() {
+			clearTimeout(timer);
+			if (getMskDateString() !== date) router.refresh();
+			timer = setTimeout(update, msUntilNextMskMidnight());
+		}
+		update();
+		document.addEventListener("visibilitychange", update);
+		window.addEventListener("pageshow", update);
+		return () => {
+			clearTimeout(timer);
+			document.removeEventListener("visibilitychange", update);
+			window.removeEventListener("pageshow", update);
+		};
+	}, [date, isToday, router]);
 	return (
 		<main className="mx-auto max-w-5xl px-inset-sm pb-inset-xl">
 			<header className="flex items-center justify-between border-b border-rule py-inset-sm gap-flow-sm">
@@ -30,30 +62,46 @@ export function Mini({ grids, clues }: Props) {
 					<ArrowLeft />
 					<span className="hidden sm:inline">Словы</span>
 				</Link>
-				<h1 className="font-display font-bold text-xl sm:text-3xl">
-					Міні-крыжаванка
-				</h1>
+				<div className="text-center">
+					<h1 className="font-display font-bold text-lg sm:text-3xl">
+						Міні-крыжаванка
+					</h1>
+					{isToday ? (
+						<time className="text-sm text-ink-muted" dateTime={date}>
+							{formatDateBel(date)}
+						</time>
+					) : (
+						<Link href="/mini?show=true" className="text-sm text-valoshka">
+							Да сённяшняй
+						</Link>
+					)}
+				</div>
 				<select
 					aria-label="Крыжаванка"
 					className="bg-card rounded-lg border border-rule px-inset-xs py-inset-xs font-semibold"
-					value={index}
+					key={selected}
+					defaultValue={selected}
 					onChange={(e) => {
-						setIndex(Number(e.target.value));
+						const n = Number(e.target.value);
 						e.currentTarget.blur();
+						router.push(
+							n === today ? "/mini?show=true" : `/mini?show=true&puzzle=${n}`
+						);
 					}}
 				>
-					{grids.map((g, i) => (
-						<option key={g} value={i}>
-							№ {i + 1} / {grids.length}
+					{Array.from({ length: today }, (_, i) => today - i).map((number) => (
+						<option key={number} value={number}>
+							№ {number}
 						</option>
 					))}
 				</select>
 			</header>
 			<Puzzle
-				key={grids[index]}
-				grid={grids[index]}
+				key={selected}
+				grid={grid}
+				storageKey={storageKey}
 				clues={clues}
-				next={() => setIndex((index + 1) % grids.length)}
+				isToday={isToday}
 			/>
 		</main>
 	);
@@ -62,12 +110,9 @@ export function Mini({ grids, clues }: Props) {
 function Puzzle({
 	grid,
 	clues,
-	next,
-}: {
-	grid: string;
-	clues: Props["clues"];
-	next: () => void;
-}) {
+	isToday,
+	storageKey,
+}: Pick<Props, "grid" | "clues" | "storageKey"> & { isToday: boolean }) {
 	const lines = entries(grid, clues);
 	const [cell, select] = useState(lines[0].cells[0]);
 	const [down, orient] = useState(false);
@@ -76,7 +121,7 @@ function Puzzle({
 	const active =
 		lines.find((line) => line.down === down && line.cells.includes(cell)) ??
 		lines[0];
-	const storageKey = `mini:v1:${grid}`;
+
 	const solved = [...grid].every((c, i) => c === "#" || letters[i] === c);
 	const full = [...grid].every((c, i) => c === "#" || letters[i] !== " ");
 	useEffect(() => {
@@ -85,10 +130,15 @@ function Puzzle({
 			if (
 				saved?.length === 25 &&
 				[...saved].every((c) => c === " " || alphabet.includes(c))
-			)
+			) {
 				setLetters(saved);
+				const empty = grid
+					.split("")
+					.findIndex((c, i) => c !== "#" && saved[i] === " ");
+				if (empty >= 0) select(empty);
+			}
 		} catch {}
-	}, [storageKey]);
+	}, [storageKey, grid]);
 
 	function go(line: typeof active) {
 		orient(line.down);
@@ -243,13 +293,11 @@ function Puzzle({
 						className="flex items-center justify-between py-inset-sm font-bold text-sakretna"
 					>
 						Разгадана!
-						<button
-							type="button"
-							onClick={next}
-							className="flex gap-flow-sm items-center"
-						>
-							Наступная <ArrowRight />
-						</button>
+						{isToday ? (
+							<span className="text-sm">Новая крыжаванка заўтра</span>
+						) : (
+							<Link href="/mini?show=true">Да сённяшняй →</Link>
+						)}
 					</div>
 				) : (
 					<>
