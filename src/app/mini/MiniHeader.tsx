@@ -34,11 +34,11 @@ export function MiniHeader({ date, today, selected }: HeaderProps) {
 		};
 	}, [date, isToday, router]);
 	return (
-		<header className="flex items-center justify-between border-b border-rule py-inset-sm gap-flow-sm">
+		<header className="grid grid-cols-[1fr_auto_1fr] items-center border-b border-rule py-inset-sm gap-flow-sm">
 			<Link
 				href="/"
 				aria-label="Да ўсіх гульняў"
-				className="flex items-center gap-flow-xs text-ink-muted"
+				className="flex items-center justify-self-start gap-flow-xs text-ink-muted"
 			>
 				<ArrowLeft />
 				<span className="hidden sm:inline">Словы</span>
@@ -57,25 +57,6 @@ export function MiniHeader({ date, today, selected }: HeaderProps) {
 					</Link>
 				)}
 			</div>
-			<select
-				aria-label="Крыжаванка"
-				className="bg-card rounded-lg border border-rule px-inset-xs py-inset-xs font-semibold"
-				key={selected}
-				defaultValue={selected}
-				onChange={(e) => {
-					const n = Number(e.target.value);
-					e.currentTarget.blur();
-					router.push(
-						n === today ? "/mini?show=true" : `/mini?show=true&puzzle=${n}`
-					);
-				}}
-			>
-				{Array.from({ length: today }, (_, i) => today - i).map((number) => (
-					<option key={number} value={number}>
-						№ {number}
-					</option>
-				))}
-			</select>
 		</header>
 	);
 }

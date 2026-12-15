@@ -6,7 +6,7 @@ import { Mini } from "./Mini";
 import MiniPage from "./page";
 import { dailyPuzzle } from "./schedule";
 
-const mockRouter = { refresh: jest.fn(), push: jest.fn() };
+const mockRouter = { refresh: jest.fn() };
 jest.mock("next/navigation", () => ({
 	useRouter: () => mockRouter,
 	notFound: () => {
@@ -49,9 +49,6 @@ test("typing, checking mistakes and restoring progress across puzzles", () => {
 	);
 	fireEvent.keyDown(window, { key: "Backspace" });
 	fireEvent.click(screen.getByText("Адкрыць літару"));
-	const picker = screen.getByRole("combobox");
-	fireEvent.change(picker, { target: { value: "2" } });
-	expect(mockRouter.push).toHaveBeenCalledWith("/mini?show=true&puzzle=2");
 	view.rerender(<Mini {...dailyPuzzle("2")} />);
 	view.rerender(<Mini {...dailyPuzzle("1")} />);
 	expect(screen.getByLabelText(/Радок 1, слупок 3/)).toHaveTextContent("г");
@@ -72,7 +69,7 @@ describe("daily puzzles", () => {
 		expect(Object.keys(first.clues)).toHaveLength(10);
 		expect(dailyPuzzle("32")).toEqual(first);
 		const view = render(<Mini {...first} />);
-		expect(screen.getAllByRole("option")).toHaveLength(31);
+		expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
 		act(() => jest.advanceTimersByTime(1000));
 		expect(mockRouter.refresh).toHaveBeenCalledTimes(1);
 		expect(dailyPuzzle().grid).toBe(grids[31]);
