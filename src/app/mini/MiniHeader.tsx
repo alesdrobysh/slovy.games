@@ -44,7 +44,7 @@ export function MiniHeader({ date, today, selected }: HeaderProps) {
 				<span className="hidden sm:inline">Словы</span>
 			</Link>
 			<div className="text-center">
-				<h1 className="font-display font-bold text-lg sm:text-3xl">
+				<h1 className="text-mini font-display font-bold text-lg sm:text-3xl">
 					Міні-крыжаванка
 				</h1>
 				{isToday ? (
@@ -52,7 +52,7 @@ export function MiniHeader({ date, today, selected }: HeaderProps) {
 						{formatDateBel(date)}
 					</time>
 				) : (
-					<Link href="/mini?show=true" className="text-sm text-valoshka">
+					<Link href="/mini?show=true" className="text-sm text-mini">
 						Да сённяшняй
 					</Link>
 				)}

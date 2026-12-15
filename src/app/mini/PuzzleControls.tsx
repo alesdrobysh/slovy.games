@@ -69,7 +69,7 @@ function Keyboard({ input }: Pick<ControlProps, "input">) {
 					{[...row].map((c) => (
 						<button
 							type="button"
-							className="flex-1 rounded-md bg-secondary border-b border-rule-strong font-semibold uppercase text-lg min-h-[var(--control-min-height)] active:bg-valoshka-soft"
+							className="flex-1 rounded-md bg-secondary border-b border-rule-strong font-semibold uppercase text-lg min-h-[var(--control-min-height)] active:bg-mini-soft"
 							key={c}
 							onClick={() => input(c)}
 						>
@@ -80,7 +80,7 @@ function Keyboard({ input }: Pick<ControlProps, "input">) {
 						<button
 							type="button"
 							aria-label="Сцерці"
-							className="flex-1 grid place-items-center rounded-md bg-secondary border-b border-rule-strong"
+							className="flex-1 grid place-items-center rounded-md bg-secondary border-b border-rule-strong active:bg-mini-soft"
 							onClick={() => input("Backspace")}
 						>
 							<Delete size={20} />

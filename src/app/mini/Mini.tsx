@@ -17,7 +17,7 @@ export function Mini({
 	storageKey,
 }: Props) {
 	return (
-		<main className="mx-auto max-w-5xl px-inset-sm pb-inset-xl">
+		<main className="theme-mini mx-auto max-w-5xl px-inset-sm pb-inset-xl">
 			<MiniHeader date={date} today={today} selected={selected} />
 			<Puzzle
 				key={selected}

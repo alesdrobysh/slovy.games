@@ -47,6 +47,8 @@
 	--valoshka-dim: #ebf0fa;
 	--sakretna: #2e6b4f;
 	--sakretna-dim: #e8f1ec;
+	--mini: #783c77;
+	--mini-dim: #ecdbee;
 	--ornament: #b5afa5;
 	--font-d: "Literata", Georgia, serif;
 	--font-b: "Wix Madefor Text", system-ui, sans-serif;
@@ -56,7 +58,7 @@
 	--page-py: clamp(2.5rem, 5vw, 5rem);
 	--section-gap: clamp(3rem, 5vw, 5rem);
 
-	/* Theme accent — valoshka default; overridden by .theme-pobach */
+	/* Theme accent — valoshka default; overridden by game themes */
 	--accent: var(--valoshka);
 	--accent-dim: var(--valoshka-dim);
 	--accent-light: color-mix(in oklab, var(--valoshka) 80%, white 20%);
@@ -101,6 +103,8 @@
 	--valoshka-dim: #0c1424;
 	--sakretna: #5c9c7e;
 	--sakretna-dim: #102820;
+	--mini: #dfa6de;
+	--mini-dim: #452b46;
 	--ornament: #565140;
 
 	/* Dark-mode cell overrides */
@@ -129,6 +133,8 @@
 	--color-pobach-soft: color-mix(in oklab, var(--pobach) 10%, transparent);
 	--color-sakretna: var(--sakretna);
 	--color-sakretna-soft: color-mix(in oklab, var(--sakretna) 10%, transparent);
+	--color-mini: var(--mini);
+	--color-mini-soft: color-mix(in oklab, var(--mini) 12%, transparent);
 	--color-success: #16a34a;
 	--color-warning: var(--pobach);
 	--color-destructive: #ef4444;
@@ -193,6 +199,14 @@
 	--accent-light: color-mix(in oklab, var(--pobach) 80%, white 20%);
 	--accent-dark: color-mix(in oklab, var(--pobach) 80%, black 20%);
 	--accent-border: color-mix(in oklab, var(--pobach) 22%, transparent);
+}
+
+.theme-mini {
+	--accent: var(--mini);
+	--accent-dim: var(--mini-dim);
+	--accent-light: color-mix(in oklab, var(--mini) 80%, white 20%);
+	--accent-dark: color-mix(in oklab, var(--mini) 80%, black 20%);
+	--accent-border: color-mix(in oklab, var(--mini) 22%, transparent);
 }
 
 .theme-sakretna {

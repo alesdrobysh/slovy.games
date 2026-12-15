@@ -12,7 +12,7 @@ export function ActiveClue({
 }) {
 	return (
 		<div
-			className="flex items-center rounded-xl bg-valoshka-soft text-ink min-h-16"
+			className="flex items-center rounded-xl bg-mini-soft text-ink min-h-16"
 			aria-live="polite"
 		>
 			<button
@@ -28,7 +28,7 @@ export function ActiveClue({
 				className="flex flex-1 items-center text-left gap-flow-sm font-semibold leading-tight"
 				onClick={onToggle}
 			>
-				<span className="flex items-center text-valoshka font-bold">
+				<span className="flex items-center text-mini font-bold">
 					{active.number}
 					{active.down ? <ArrowDown size={18} /> : <ArrowRight size={18} />}
 				</span>
@@ -74,9 +74,9 @@ export function ClueList({
 									onChoose(line);
 									if (window.innerWidth < 1024) window.scrollTo(0, 0);
 								}}
-								className={`flex items-baseline w-full gap-flow-md text-left px-inset-xs py-inset-xs rounded-md ${line === active ? "bg-valoshka-soft font-semibold" : "hover:bg-secondary"}`}
+								className={`flex items-baseline w-full gap-flow-md text-left px-inset-xs py-inset-xs rounded-md ${line === active ? "bg-mini-soft font-semibold" : "hover:bg-secondary"}`}
 							>
-								<span className="font-bold text-valoshka">{line.number}</span>
+								<span className="font-bold text-mini">{line.number}</span>
 								<span
 									className={
 										line.cells.every((k) => letters[k] !== " ")

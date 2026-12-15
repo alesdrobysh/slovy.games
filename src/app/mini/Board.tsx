@@ -36,7 +36,7 @@ export function Board({
 						aria-label={`Радок ${Math.floor(i / 5) + 1}, слупок ${(i % 5) + 1}, ${letters[i] === " " ? "пуста" : letters[i]}`}
 						aria-pressed={i === cell}
 						aria-invalid={wrong}
-						className={`relative font-bold text-3xl sm:text-4xl uppercase ${solved ? "bg-sakretna-soft text-sakretna" : i === cell ? "bg-valoshka text-paper" : active.cells.includes(i) ? "bg-[var(--accent-dim)]" : "bg-card"}`}
+						className={`relative font-bold text-3xl sm:text-4xl uppercase ${solved ? "bg-sakretna-soft text-sakretna" : i === cell ? "bg-mini text-paper" : active.cells.includes(i) ? "bg-[var(--accent-dim)]" : "bg-card"}`}
 						onClick={() => onSelect(i)}
 					>
 						<span className="absolute left-flow-xs top-0 text-xs font-medium">
@@ -44,7 +44,7 @@ export function Board({
 						</span>
 						{letters[i]}
 						{wrong && (
-							<span className="absolute bottom-0 right-flow-xs text-destructive text-lg">
+							<span className="absolute bottom-0 right-flow-xs text-destructive bg-card rounded-full leading-none text-lg">
 								×
 							</span>
 						)}
