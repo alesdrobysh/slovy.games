@@ -18,7 +18,6 @@ import { formatFullDateBel } from "@/shared/lib/formatDate";
 import { formatAttempts } from "../lib/formatAttempts";
 
 function formatDateLabel(date: string, today: string): string {
-	if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return "Вольная гульня";
 	return date === today ? "Сёння" : formatFullDateBel(date);
 }
 
@@ -163,11 +162,7 @@ export function SakretnaStatsPage() {
 						games.slice(0, 10).map((game) => (
 							<Link
 								key={game.date}
-								href={
-									/^\d{4}-\d{2}-\d{2}$/.test(game.date)
-										? `/sakretna/day/${game.date}`
-										: `/sakretna/play/${game.articleId}`
-								}
+								href={`/sakretna/day/${game.date}`}
 								className="min-h-16 p-inset-md flex items-center justify-between gap-flow-md hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
 							>
 								<div>

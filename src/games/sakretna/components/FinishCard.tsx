@@ -14,7 +14,6 @@ interface FinishCardProps {
 	mode: "win" | "lose";
 	article: Article;
 	progress: SavedProgress;
-	onPlayAnother?: () => void;
 }
 
 function shareDuration(progress: SavedProgress): string {
@@ -36,32 +35,20 @@ export function buildShareText(
 	progress: SavedProgress
 ): string {
 	const guesses = progress.guesses.length;
-	const daily = /^\d{4}-\d{2}-\d{2}$/.test(progress.date);
-	const number = daily
-		? dayIndexForDate(SAKRETNA_EPOCH_DATE, progress.date) + 1
-		: null;
+	const number = dayIndexForDate(SAKRETNA_EPOCH_DATE, progress.date) + 1;
 	const patternCount = Math.min(guesses, 12);
 	const overflow = guesses > patternCount ? `+${guesses - patternCount}` : "";
 	const pattern = `${"🟧".repeat(patternCount)}${overflow}${mode === "win" ? "🟩" : "⬜"}`;
-	const link = daily
-		? `https://slovy.games/sakretna/day/${progress.date}`
-		: "https://slovy.games/sakretna";
+	const link = `https://slovy.games/sakretna/day/${progress.date}`;
 	return [
-		daily
-			? `Сакрэтна #${number} · ${formatFullDateBel(progress.date)}`
-			: "Сакрэтна · вольная гульня",
+		`Сакрэтна #${number} · ${formatFullDateBel(progress.date)}`,
 		pattern,
 		`${mode === "win" ? "Адгадана" : "Здача"} · ${formatAttempts(guesses)} · падказка: ${progress.hintsUsed > 0 ? "так" : "не"} · ${shareDuration(progress)}`,
 		link,
 	].join("\n");
 }
 
-export function FinishCard({
-	mode,
-	article,
-	progress,
-	onPlayAnother,
-}: FinishCardProps) {
+export function FinishCard({ mode, article, progress }: FinishCardProps) {
 	const shareText = buildShareText(mode, article, progress);
 	const { share, isSharing, shareFeedback } = useShare(shareText, {
 		game: "sakretna",
@@ -120,16 +107,6 @@ export function FinishCard({
 				>
 					Падзяліцца
 				</Button>
-				{onPlayAnother && (
-					<Button
-						variant="ghost"
-						color="neutral"
-						size="md"
-						onClick={onPlayAnother}
-					>
-						Іншы артыкул
-					</Button>
-				)}
 			</div>
 			{shareFeedback && (
 				<p

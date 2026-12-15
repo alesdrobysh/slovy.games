@@ -9,6 +9,7 @@ import {
 	loadStats,
 	recordResult,
 	saveProgress,
+	saveStats,
 } from "./storage";
 
 function progress(date: string, won: boolean): SavedProgress {
@@ -38,6 +39,31 @@ it("migrates corrected lemmas without losing guesses or counting a form twice", 
 
 describe("recordResult streaks", () => {
 	beforeEach(() => localStorage.clear());
+
+	it("excludes legacy custom games from daily totals and streaks", () => {
+		const today = getMskDateString();
+		saveProgress({ ...progress(today, true), hintsUsed: 1 });
+		saveStats({
+			...DEFAULT_STATS,
+			datesPlayed: [today, "custom"],
+			datesWon: [today, "custom"],
+			totalPlayed: 2,
+			totalWins: 2,
+			hintsUsedCount: 3,
+			winsByAttempts: [1, 1],
+		});
+
+		expect(loadStats()).toEqual({
+			datesPlayed: [today],
+			datesWon: [today],
+			totalPlayed: 1,
+			totalWins: 1,
+			hintsUsedCount: 1,
+			winsByAttempts: [1],
+			currentStreak: 1,
+			longestStreak: 1,
+		});
+	});
 
 	it("does not count a surrender as a win streak", () => {
 		recordResult(progress(getMskDateString(), false));

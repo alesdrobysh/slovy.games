@@ -22,12 +22,10 @@ describe("Sakretna share payload", () => {
 		expect(text).toContain("2 спробы · падказка: так · 2:03");
 		expect(text).toContain("/sakretna/day/2026-07-11");
 		expect(text).not.toContain("Мінск");
-		const custom = buildShareText("win", article, {
+		const singleGuess = buildShareText("win", article, {
 			...progress,
-			date: "custom",
 			guesses: ["мінск"],
 		});
-		expect(custom.split("\n")[0]).toBe("Сакрэтна · вольная гульня");
-		expect(custom).toContain("1 спроба ·");
+		expect(singleGuess).toContain("1 спроба ·");
 	});
 });

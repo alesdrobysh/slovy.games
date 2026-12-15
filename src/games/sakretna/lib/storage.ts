@@ -54,11 +54,27 @@ export function loadStats(): GameStats {
 		const raw = localStorage.getItem(STATS_KEY);
 		if (!raw) return { ...DEFAULT_STATS };
 		const parsed = JSON.parse(raw) as Partial<GameStats>;
-		return {
+		const stats = {
 			...DEFAULT_STATS,
 			...parsed,
 			datesWon: parsed.datesWon ?? [],
 		};
+		if (stats.datesPlayed.includes("custom")) {
+			stats.datesPlayed = stats.datesPlayed.filter((date) => date !== "custom");
+			stats.datesWon = stats.datesWon.filter((date) => date !== "custom");
+			stats.totalPlayed = stats.datesPlayed.length;
+			stats.totalWins = stats.datesWon.length;
+			// Different custom articles shared one save, so rebuild from daily games.
+			stats.hintsUsedCount = 0;
+			stats.winsByAttempts = [];
+			for (const date of stats.datesPlayed) {
+				const game = loadProgress(date);
+				if (game) countAttemptsAndHints(stats, game);
+			}
+			stats.longestStreak = 0;
+			updateStreaks(stats);
+		}
+		return stats;
 	} catch {
 		return { ...DEFAULT_STATS };
 	}
@@ -83,22 +99,35 @@ export function recordResult(progress: SavedProgress): void {
 	if (isFirstForDate) {
 		stats.datesPlayed.push(progress.date);
 		stats.datesPlayed.sort();
-		stats.hintsUsedCount += progress.hintsUsed;
+		countAttemptsAndHints(stats, progress);
 
 		if (progress.won) {
 			stats.totalWins += 1;
 			stats.datesWon.push(progress.date);
 			stats.datesWon.sort();
-			const attemptCount = progress.guesses.length;
-			while (stats.winsByAttempts.length < attemptCount) {
-				stats.winsByAttempts.push(0);
-			}
-			stats.winsByAttempts[attemptCount - 1] += 1;
 		}
 	}
 
 	stats.totalPlayed = stats.datesPlayed.length;
 
+	updateStreaks(stats);
+	saveStats(stats);
+}
+
+function countAttemptsAndHints(
+	stats: GameStats,
+	progress: SavedProgress
+): void {
+	stats.hintsUsedCount += progress.hintsUsed ?? 0;
+	const attempts = progress.guesses.length;
+	if (!progress.won || !attempts) return;
+	while (stats.winsByAttempts.length < attempts) {
+		stats.winsByAttempts.push(0);
+	}
+	stats.winsByAttempts[attempts - 1] += 1;
+}
+
+function updateStreaks(stats: GameStats): void {
 	const sortedWins = [...stats.datesWon].sort();
 	let longest = 0;
 	let run = sortedWins.length > 0 ? 1 : 0;
@@ -126,8 +155,6 @@ export function recordResult(progress: SavedProgress): void {
 
 	stats.currentStreak = current;
 	stats.longestStreak = Math.max(longest, stats.longestStreak);
-
-	saveStats(stats);
 }
 
 export function getYesterdayDateString(): string {

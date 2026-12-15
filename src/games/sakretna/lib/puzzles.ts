@@ -15,10 +15,6 @@ export function listArticles(): Article[] {
 	return ARTICLES;
 }
 
-export function getArticleById(id: string): Article | null {
-	return ARTICLES.find((a) => a.id === id) ?? null;
-}
-
 export function getArticleForToday(): PickedArticle {
 	const today = pickDate();
 	return pickForDate(today);

@@ -1,7 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
 import { SakretnaStatsPage } from "./SakretnaStatsPage";
 
-it("keeps history and calendar on the Minsk day and labels free play", () => {
+it("keeps history and calendar on the Minsk day and ignores legacy free play", () => {
 	jest.useFakeTimers();
 	try {
 		jest.setSystemTime(new Date("2026-12-15T20:59:59Z"));
@@ -19,8 +19,11 @@ it("keeps history and calendar on the Minsk day and labels free play", () => {
 			);
 		}
 		const view = render(<SakretnaStatsPage />);
-		expect(screen.getByText("Вольная гульня")).toBeInTheDocument();
-		expect(screen.getAllByText(/3 спробы/)).toHaveLength(2);
+		expect(screen.queryByText("Вольная гульня")).not.toBeInTheDocument();
+		expect(screen.getByText(/3 спробы/).closest("a")).toHaveAttribute(
+			"href",
+			"/sakretna/day/2026-12-15"
+		);
 		expect(screen.getByTitle("Сёння: здача")).toBeInTheDocument();
 		act(() => jest.advanceTimersByTime(1000));
 		expect(screen.getByText("15 снежня 2026 г.")).toBeInTheDocument();
