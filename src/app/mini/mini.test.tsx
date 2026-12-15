@@ -88,3 +88,41 @@ describe("daily puzzles", () => {
 		}
 	});
 });
+
+test("tapping the active square changes direction and both keyboards follow it", () => {
+	const puzzle = dailyPuzzle("1");
+	localStorage.removeItem(puzzle.storageKey);
+	render(<Mini {...puzzle} />);
+	const cell = (row: number, col: number) =>
+		screen.getByLabelText(new RegExp(`Радок ${row}, слупок ${col},`));
+	fireEvent.click(cell(1, 3));
+	fireEvent.click(screen.getByText("г"));
+	expect(cell(2, 3)).toHaveAttribute("aria-pressed", "true");
+	fireEvent.keyDown(window, { key: "У" });
+	expect(cell(2, 3)).toHaveTextContent("у");
+	expect(cell(3, 3)).toHaveAttribute("aria-pressed", "true");
+	fireEvent.click(screen.getByLabelText("Сцерці"));
+	expect(cell(2, 3)).toHaveAttribute("aria-pressed", "true");
+	expect(cell(2, 3)).toHaveAccessibleName(/пуста/);
+	fireEvent.keyDown(window, { key: "ArrowRight" });
+	expect(cell(2, 4)).toHaveAttribute("aria-pressed", "true");
+	fireEvent.click(screen.getByLabelText("Наступнае слова"));
+	expect(cell(3, 1)).toHaveAttribute("aria-pressed", "true");
+	fireEvent.click(screen.getByLabelText("Папярэдняе слова"));
+	expect(cell(2, 2)).toHaveAttribute("aria-pressed", "true");
+});
+
+test("reveal advances through all entries and completion locks the grid", () => {
+	const puzzle = dailyPuzzle("1");
+	localStorage.removeItem(puzzle.storageKey);
+	render(<Mini {...puzzle} />);
+	for (const letter of puzzle.grid) {
+		if (letter !== "#") fireEvent.click(screen.getByText("Адкрыць літару"));
+	}
+	expect(screen.getByRole("status")).toHaveTextContent("Разгадана!");
+	expect(screen.queryByText("Адкрыць літару")).toBeNull();
+	fireEvent.keyDown(window, { key: "Backspace" });
+	expect(localStorage.getItem(puzzle.storageKey)).toBe(
+		puzzle.grid.replaceAll("#", " ")
+	);
+});
