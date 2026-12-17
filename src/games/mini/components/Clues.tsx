@@ -30,7 +30,6 @@ export function ActiveClue({
 			>
 				<span className="flex items-center text-mini font-bold">
 					{active.number}
-					{active.down ? <ArrowDown size={18} /> : <ArrowRight size={18} />}
 				</span>
 				{active.clue}
 			</button>
