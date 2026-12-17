@@ -3,18 +3,14 @@ import Link from "next/link";
 import { CHECK, REVEAL } from "../lib/competition";
 import { keyboard } from "../lib/keyboard";
 
-export function Completion({ isToday }: { isToday: boolean }) {
+export function Completion() {
 	return (
 		<div
 			role="status"
 			className="flex items-center justify-between py-inset-sm font-bold text-sakretna"
 		>
 			Разгадана!
-			{isToday ? (
-				<span className="text-sm">Новая крыжаванка заўтра</span>
-			) : (
-				<Link href="/mini?show=true">Да сённяшняй →</Link>
-			)}
+			<span className="text-sm">Новая крыжаванка заўтра</span>
 		</div>
 	);
 }

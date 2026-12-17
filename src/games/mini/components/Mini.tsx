@@ -4,17 +4,13 @@ import { ActiveClue, ClueList } from "./Clues";
 import { useCompetition } from "../lib/competition";
 import { Completion, PuzzleControls } from "./PuzzleControls";
 import { Result } from "./Result";
-import type { dailyPuzzle } from "../lib/schedule";
+import { dailyPuzzle } from "../lib/schedule";
 import { usePuzzle } from "../lib/usePuzzle";
 
-type Props = ReturnType<typeof dailyPuzzle>;
+export function Mini() {
+    const { date, today, grid, clues, storageKey  } = dailyPuzzle();
 
-export function Mini(props: Props) {
-	return <Puzzle key={props.selected} {...props} />;
-}
-function Puzzle({ date, today, selected, grid, clues, storageKey }: Props) {
-	const isToday = selected === today;
-	const { run, update } = useCompetition(isToday ? today : 0, date, storageKey);
+	const { run, update } = useCompetition(today, date, storageKey);
 	const game = usePuzzle(grid, clues, storageKey, update);
 	const { active, lines, letters, checking, solved } = game;
 	return (
@@ -38,7 +34,7 @@ function Puzzle({ date, today, selected, grid, clues, storageKey }: Props) {
 					/>
 					{solved ? (
 						<>
-							<Completion isToday={isToday} />
+							<Completion />
 							{run?.finish && <Result day={today} run={run} />}
 						</>
 					) : (
