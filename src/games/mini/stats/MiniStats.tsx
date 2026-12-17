@@ -29,16 +29,7 @@ export function MiniStats() {
 	}, [today]);
 	const stats = summarize(today, games ?? []);
 	return (
-		<main className="theme-mini mx-auto max-w-2xl px-inset-sm sm:px-inset-md py-inset-lg grid gap-inset-lg sm:gap-section-gap">
-			<header className="grid gap-inset-md">
-				<Link
-					href="/mini?show=true"
-					className="flex items-center gap-flow-xs text-mini font-semibold"
-				>
-					<ArrowLeft /> Міні-крыжаванка
-				</Link>
-				<h1 className="font-display font-bold text-3xl">Статыстыка</h1>
-			</header>
+		<main className="mx-auto max-w-2xl px-inset-sm sm:px-inset-md py-inset-lg grid gap-inset-lg sm:gap-section-gap">
 			{games === null ? (
 				<p>Загрузка…</p>
 			) : games.length === 0 ? (
