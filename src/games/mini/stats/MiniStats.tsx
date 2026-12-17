@@ -60,7 +60,7 @@ export function MiniStats() {
 							Гісторыя гульняў
 						</h2>
 						<ol>
-							{games.map(({ day, seconds, penalty }) => (
+							{games.map(({ day, seconds, assisted }) => (
 								<li
 									key={day}
 									className="flex justify-between items-center border-t border-rule py-inset-sm gap-flow-sm"
@@ -71,9 +71,7 @@ export function MiniStats() {
 											{day === today ? "Сёння" : formatDateBel(puzzleDate(day))}
 										</p>
 										<p className="text-sm text-ink-muted">
-											{penalty
-												? `З падказкамі (+${clock(penalty)})`
-												: "Без падказак"}
+											{assisted ? "З падказкамі" : "Без падказак"}
 										</p>
 									</div>
 									<strong className="tabular-nums text-mini text-lg">
@@ -86,8 +84,9 @@ export function MiniStats() {
 				</>
 			)}
 			<p className="text-sm text-ink-muted">
-				Вынікі захоўваюцца толькі ў гэтым браўзеры. Час уключае штрафы за
-				праверкі і адкрытыя літары. Трэніроўкі не ўлічваюцца.
+				Вынікі захоўваюцца толькі ў гэтым браўзеры. Праверкі і адкрытыя літары
+				пазначаюць гульню як з падказкамі; найлепшы час і серыя ўлічваюць толькі
+				гульні без падказак. Трэніроўкі не ўлічваюцца.
 			</p>
 		</main>
 	);

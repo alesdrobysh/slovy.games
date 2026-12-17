@@ -13,9 +13,6 @@ export function Timer({ run }: { run: Run }) {
 	return (
 		<div className="text-right font-bold text-mini tabular-nums">
 			{clock(duration(run, now))}
-			{run.penalty > 0 && (
-				<div className="text-xs text-ink-muted">+{clock(run.penalty)}</div>
-			)}
 		</div>
 	);
 }
@@ -24,9 +21,7 @@ export function Result({ day, run }: { day: number; run: Run }) {
 	const [stats] = useState(() => statistics(day, run));
 	const [feedback, setFeedback] = useState("");
 	const time = clock(duration(run, 0));
-	const mode = run.penalty
-		? `З падказкамі (+${clock(run.penalty)})`
-		: "Без падказак";
+	const mode = run.assisted ? "З падказкамі" : "Без падказак";
 	const text = `Міні-крыжаванка №${day}\n⏱ ${time} · ${mode}\n🔥 Дзён запар: ${stats.streak}\n\nА ты за колькі?\nhttps://slovy.games/mini?show=true`;
 	async function share() {
 		if (navigator.share) {

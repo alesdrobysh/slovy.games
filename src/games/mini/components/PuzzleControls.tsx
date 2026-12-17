@@ -1,7 +1,7 @@
 import { Delete, Lightbulb, ListChecks } from "lucide-react";
-import Link from "next/link";
-import { CHECK, REVEAL } from "../lib/competition";
+import type { Run } from "../lib/competition";
 import { keyboard } from "../lib/keyboard";
+import { Timer } from "./Result";
 
 export function Completion() {
 	return (
@@ -15,6 +15,7 @@ export function Completion() {
 	);
 }
 type ControlProps = {
+	run: Run | null;
 	timed: boolean;
 	checking: boolean;
 
@@ -23,6 +24,7 @@ type ControlProps = {
 	input: (key: string) => void;
 };
 export function PuzzleControls({
+	run,
 	timed,
 	checking,
 	onCheck,
@@ -31,27 +33,28 @@ export function PuzzleControls({
 }: ControlProps) {
 	return (
 		<>
-			<div className="flex justify-between text-sm font-semibold min-h-(--control-min-height) max-[360px]:text-xs">
+			<div className="relative flex items-center justify-between text-sm font-semibold min-h-(--control-min-height) max-[360px]:text-xs">
 				<button
 					type="button"
-					className="flex gap-flow-xs items-center py-inset-xs"
+					className="flex justify-self-start gap-flow-xs items-center py-inset-xs"
 					aria-pressed={checking}
 					onClick={onCheck}
 				>
 					<ListChecks className="max-[370px]:hidden" size={18} />
 					<span>{checking ? "Схаваць памылкі" : "Праверыць"}</span>
-					{timed && !checking && (
-						<small className="whitespace-nowrap">+{CHECK} с</small>
-					)}
 				</button>
+				{timed && (
+					<div className="absolute left-1/2 -translate-x-1/2 text-center font-bold tabular-nums text-mini">
+						{run ? <Timer run={run} /> : "--:--"}
+					</div>
+				)}
 				<button
 					type="button"
-					className="flex gap-flow-xs items-center py-inset-xs"
+					className="flex justify-self-end gap-flow-xs items-center py-inset-xs"
 					onClick={onReveal}
 				>
 					<Lightbulb className="max-[370px]:hidden" size={18} />
 					<span>Адкрыць літару</span>
-					{timed && <small className="whitespace-nowrap">+{REVEAL} с</small>}
 				</button>
 			</div>
 			<Keyboard input={input} />

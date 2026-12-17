@@ -1,14 +1,14 @@
 "use client";
-import { Board } from "./Board";
-import { ActiveClue, ClueList } from "./Clues";
 import { useCompetition } from "../lib/competition";
-import { Completion, PuzzleControls } from "./PuzzleControls";
-import { Result } from "./Result";
 import { dailyPuzzle } from "../lib/schedule";
 import { usePuzzle } from "../lib/usePuzzle";
+import { Board } from "./Board";
+import { ActiveClue, ClueList } from "./Clues";
+import { Completion, PuzzleControls } from "./PuzzleControls";
+import { Result } from "./Result";
 
 export function Mini() {
-    const { date, today, grid, clues, storageKey  } = dailyPuzzle();
+	const { date, today, grid, clues, storageKey } = dailyPuzzle();
 
 	const { run, update } = useCompetition(today, date, storageKey);
 	const game = usePuzzle(grid, clues, storageKey, update);
@@ -39,7 +39,8 @@ export function Mini() {
 						</>
 					) : (
 						<PuzzleControls
-							timed={!!run}
+							run={run}
+							timed={today > 0}
 							checking={checking}
 							onCheck={game.toggleCheck}
 							onReveal={game.reveal}

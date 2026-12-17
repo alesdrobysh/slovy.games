@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { CHECK, REVEAL } from "./competition";
 import { type Entry, entries } from "./entries";
 import { alphabet, useKeyboard } from "./keyboard";
 
@@ -7,13 +6,18 @@ export function usePuzzle(
 	grid: string,
 	clues: Record<string, string>,
 	storageKey: string,
-	update: (penalty: number, solved: boolean) => void
+	update: (assisted: boolean, solved: boolean) => void
 ) {
 	const lines = entries(grid, clues);
 	const [cell, select] = useState(lines[0].cells[0]);
 	const [down, orient] = useState(false);
 	const [letters, setLetters] = useState(" ".repeat(25));
 	const [checking, check] = useState(false);
+	useEffect(() => {
+		if (!checking) return;
+		const timeout = setTimeout(() => check(false), 2500);
+		return () => clearTimeout(timeout);
+	}, [checking]);
 	const active =
 		lines.find((line) => line.down === down && line.cells.includes(cell)) ??
 		lines[0];
@@ -64,11 +68,12 @@ export function usePuzzle(
 		)
 			select(to);
 	}
-	function input(key: string, penalty = 0) {
+	function input(key: string, assisted = false) {
 		if (solved) return;
 		const next = applyInput(lines, active, cell, letters, key);
 		const complete = next.letters === grid.replaceAll("#", " ");
-		if (penalty || complete) update(penalty, complete);
+		if ((key !== "Backspace" && key !== " ") || assisted || complete)
+			update(assisted, complete);
 		setLetters(next.letters);
 		select(next.cell);
 		orient(next.down);
@@ -91,10 +96,10 @@ export function usePuzzle(
 		chooseCell,
 		input,
 		toggleCheck: () => {
-			if (!checking) update(CHECK, false);
+			if (!checking) update(true, false);
 			check(!checking);
 		},
-		reveal: () => input(grid[cell], REVEAL),
+		reveal: () => input(grid[cell], true),
 	};
 }
 
