@@ -14,7 +14,7 @@ export function Mini() {
 	const game = usePuzzle(grid, clues, storageKey, update);
 	const { active, lines, letters, checking, solved } = game;
 	return (
-		<main className="theme-mini mx-auto max-w-5xl px-inset-sm pb-inset-xl">
+		<main className="mx-auto max-w-5xl px-inset-sm pb-inset-xl">
 			<div className="grid lg:grid-cols-2 gap-inset-lg lg:gap-section-gap pt-flow-xs sm:pt-inset-sm lg:pt-inset-xl">
 				<div className="mx-auto w-full max-w-md flex flex-col gap-flow-xs sm:gap-flow-sm">
 					<ActiveClue
