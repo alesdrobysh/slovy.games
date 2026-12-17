@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
+import { CHECK, REVEAL } from "./competition";
 import { type Entry, entries } from "./entries";
 import { alphabet, useKeyboard } from "./keyboard";
 
 export function usePuzzle(
 	grid: string,
 	clues: Record<string, string>,
-	storageKey: string
+	storageKey: string,
+	update: (penalty: number, solved: boolean) => void
 ) {
 	const lines = entries(grid, clues);
 	const [cell, select] = useState(lines[0].cells[0]);
@@ -62,9 +64,11 @@ export function usePuzzle(
 		)
 			select(to);
 	}
-	function input(key: string) {
+	function input(key: string, penalty = 0) {
 		if (solved) return;
 		const next = applyInput(lines, active, cell, letters, key);
+		const complete = next.letters === grid.replaceAll("#", " ");
+		if (penalty || complete) update(penalty, complete);
 		setLetters(next.letters);
 		select(next.cell);
 		orient(next.down);
@@ -86,8 +90,11 @@ export function usePuzzle(
 		toggle,
 		chooseCell,
 		input,
-		toggleCheck: () => check(!checking),
-		reveal: () => input(grid[cell]),
+		toggleCheck: () => {
+			if (!checking) update(CHECK, false);
+			check(!checking);
+		},
+		reveal: () => input(grid[cell], REVEAL),
 	};
 }
 

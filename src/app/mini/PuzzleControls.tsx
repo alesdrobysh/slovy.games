@@ -1,5 +1,6 @@
 import { Delete, Lightbulb, ListChecks } from "lucide-react";
 import Link from "next/link";
+import { CHECK, REVEAL } from "./competition";
 import { keyboard } from "./keyboard";
 
 export function Completion({ isToday }: { isToday: boolean }) {
@@ -18,45 +19,45 @@ export function Completion({ isToday }: { isToday: boolean }) {
 	);
 }
 type ControlProps = {
+	timed: boolean;
 	checking: boolean;
-	full: boolean;
+
 	onCheck: () => void;
 	onReveal: () => void;
 	input: (key: string) => void;
 };
 export function PuzzleControls({
+	timed,
 	checking,
-	full,
 	onCheck,
 	onReveal,
 	input,
 }: ControlProps) {
 	return (
 		<>
-			<div className="flex justify-between text-sm font-semibold">
+			<div className="flex justify-between text-sm font-semibold min-h-(--control-min-height) max-[360px]:text-xs">
 				<button
 					type="button"
 					className="flex gap-flow-xs items-center py-inset-xs"
 					aria-pressed={checking}
 					onClick={onCheck}
 				>
-					<ListChecks size={18} />
-					{checking ? "Схаваць памылкі" : "Праверыць"}
+					<ListChecks className="max-[370px]:hidden" size={18} />
+					<span>{checking ? "Схаваць памылкі" : "Праверыць"}</span>
+					{timed && !checking && (
+						<small className="whitespace-nowrap">+{CHECK} с</small>
+					)}
 				</button>
 				<button
 					type="button"
 					className="flex gap-flow-xs items-center py-inset-xs"
 					onClick={onReveal}
 				>
-					<Lightbulb size={18} />
-					Адкрыць літару
+					<Lightbulb className="max-[370px]:hidden" size={18} />
+					<span>Адкрыць літару</span>
+					{timed && <small className="whitespace-nowrap">+{REVEAL} с</small>}
 				</button>
 			</div>
-			{full && (
-				<p role="status" className="text-center text-warning">
-					Ёсць памылкі. Праверце літары.
-				</p>
-			)}
 			<Keyboard input={input} />
 		</>
 	);

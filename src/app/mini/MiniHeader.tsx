@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ChartNoAxesColumn } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -13,7 +13,13 @@ type HeaderProps = Pick<
 	ReturnType<typeof dailyPuzzle>,
 	"date" | "today" | "selected"
 >;
-export function MiniHeader({ date, today, selected }: HeaderProps) {
+export function MiniHeader({
+	date,
+	today,
+	selected,
+	children,
+	hasErrors,
+}: React.PropsWithChildren<HeaderProps & { hasErrors: boolean }>) {
 	const router = useRouter();
 	const isToday = today === selected;
 	useEffect(() => {
@@ -34,7 +40,7 @@ export function MiniHeader({ date, today, selected }: HeaderProps) {
 		};
 	}, [date, isToday, router]);
 	return (
-		<header className="grid grid-cols-[1fr_auto_1fr] items-center border-b border-rule py-inset-sm gap-flow-sm">
+		<header className="grid grid-cols-[1fr_auto_1fr] items-center border-b border-rule py-flow-xs sm:py-inset-sm gap-flow-xs sm:gap-flow-sm">
 			<Link
 				href="/"
 				aria-label="Да ўсіх гульняў"
@@ -44,11 +50,15 @@ export function MiniHeader({ date, today, selected }: HeaderProps) {
 				<span className="hidden sm:inline">Словы</span>
 			</Link>
 			<div className="text-center">
-				<h1 className="text-mini font-display font-bold text-lg sm:text-3xl">
+				<h1 className="text-mini font-display font-bold text-base sm:text-3xl">
 					Міні-крыжаванка
 				</h1>
-				{isToday ? (
-					<time className="text-sm text-ink-muted" dateTime={date}>
+				{hasErrors ? (
+					<p role="status" className="text-xs leading-6 text-warning">
+						Праверце літары
+					</p>
+				) : isToday ? (
+					<time className="text-xs sm:text-sm text-ink-muted" dateTime={date}>
 						{formatDateBel(date)}
 					</time>
 				) : (
@@ -56,6 +66,16 @@ export function MiniHeader({ date, today, selected }: HeaderProps) {
 						Да сённяшняй
 					</Link>
 				)}
+			</div>
+			<div className="flex items-center justify-end gap-flow-xs">
+				{children}
+				<Link
+					href="/mini/stats?show=true"
+					aria-label="Статыстыка"
+					className="text-mini p-flow-xs"
+				>
+					<ChartNoAxesColumn />
+				</Link>
 			</div>
 		</header>
 	);

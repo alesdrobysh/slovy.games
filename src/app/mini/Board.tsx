@@ -21,7 +21,7 @@ export function Board({
 	onSelect,
 }: BoardProps) {
 	return (
-		<div className="grid grid-cols-5 grid-rows-5 aspect-square w-full max-w-[min(48dvh,100%)] mx-auto bg-ink border-2 border-ink gap-px">
+		<div className="grid grid-cols-5 grid-rows-5 aspect-square w-full max-w-[min(100%,max(15rem,100svh-20rem))] sm:max-w-[min(48svh,100%)] mx-auto bg-ink border-2 border-ink gap-px">
 			{[...grid].map((c, i) => {
 				const number = lines.find((l) => l.cells[0] === i)?.number;
 				const wrong = checking && letters[i] !== " " && letters[i] !== c;
@@ -36,7 +36,7 @@ export function Board({
 						aria-label={`Радок ${Math.floor(i / 5) + 1}, слупок ${(i % 5) + 1}, ${letters[i] === " " ? "пуста" : letters[i]}`}
 						aria-pressed={i === cell}
 						aria-invalid={wrong}
-						className={`relative font-bold text-3xl sm:text-4xl uppercase ${solved ? "bg-sakretna-soft text-sakretna" : i === cell ? "bg-mini text-paper" : active.cells.includes(i) ? "bg-[var(--accent-dim)]" : "bg-card"}`}
+						className={`relative font-bold text-2xl sm:text-4xl uppercase ${solved ? "bg-[var(--accent-dim)] text-ink" : i === cell ? "bg-mini text-paper" : active.cells.includes(i) ? "bg-[var(--accent-dim)]" : "bg-card"}`}
 						onClick={() => onSelect(i)}
 					>
 						<span className="absolute left-flow-xs top-0 text-xs font-medium">

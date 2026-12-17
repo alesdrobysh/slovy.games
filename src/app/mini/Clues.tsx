@@ -12,7 +12,7 @@ export function ActiveClue({
 }) {
 	return (
 		<div
-			className="flex items-center rounded-xl bg-mini-soft text-ink min-h-16"
+			className="flex items-center rounded-xl bg-mini-soft text-ink min-h-14 sm:min-h-16 text-sm sm:text-base [overflow-wrap:anywhere]"
 			aria-live="polite"
 		>
 			<button

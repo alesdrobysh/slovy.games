@@ -1,15 +1,11 @@
 import clues from "@/data/mini/clues.json";
 import grids from "@/data/mini/grids.json";
-import { dayIndexForDate, getMskDateString } from "@/shared/lib/timezone";
+import { getMskDateString } from "@/shared/lib/timezone";
+import { puzzleNumber } from "./calendar";
 import { entries } from "./entries";
-
-const START = "2026-12-15T00:00:00Z";
-const PILOT_COUNT = 30;
-
 export function dailyPuzzle(requested?: string | string[]) {
 	const date = getMskDateString();
-	const day = Math.max(0, dayIndexForDate(START, date));
-	const today = PILOT_COUNT + day + 1;
+	const today = puzzleNumber(date);
 	const number = Number(requested);
 	const selected =
 		typeof requested === "string" &&

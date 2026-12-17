@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import clues from "@/data/mini/clues.json";
 import grids from "@/data/mini/grids.json";
+import { statistics } from "./competition";
 import { entries } from "./entries";
 import { Mini } from "./Mini";
 import MiniPage from "./page";
@@ -122,4 +123,88 @@ test("reveal advances through all entries and completion locks the grid", () => 
 	expect(localStorage.getItem(puzzle.storageKey)).toBe(
 		puzzle.grid.replaceAll("#", " ")
 	);
+});
+
+describe("local competition", () => {
+	beforeEach(() => {
+		localStorage.clear();
+		jest.useFakeTimers();
+		jest.setSystemTime(new Date("2026-12-17T10:00:00Z"));
+	});
+	afterEach(() => {
+		jest.useRealTimers();
+		localStorage.clear();
+	});
+	test("streak stops at a skipped day while older times still count", () => {
+		const past = { start: 1000, finish: 61000, penalty: 30 };
+		for (const n of [30, 32])
+			localStorage.setItem(`mini:score:v1:${n}`, JSON.stringify(past));
+		expect(statistics(33, { start: 1000, finish: 31000, penalty: 0 })).toEqual({
+			count: 3,
+			streak: 2,
+			best: 30,
+			average: 70,
+			record: true,
+		});
+	});
+	test("elapsed time includes time away and checks cost only on activation", () => {
+		const puzzle = dailyPuzzle();
+		const view = render(<Mini {...puzzle} />);
+		fireEvent.click(screen.getByText("Праверыць"));
+		fireEvent.click(screen.getByText("Схаваць памылкі"));
+		view.unmount();
+		act(() => jest.advanceTimersByTime(45000));
+		render(<Mini {...puzzle} />);
+		expect(screen.getByText("01:15")).toBeInTheDocument();
+		fireEvent.click(screen.getByText("Адкрыць літару"));
+		expect(screen.getByText("02:15")).toBeInTheDocument();
+	});
+	test("final reveal is counted and the result freezes across reloads", () => {
+		const puzzle = dailyPuzzle();
+		const view = render(<Mini {...puzzle} />);
+		for (const c of puzzle.grid)
+			if (c !== "#") fireEvent.click(screen.getByText("Адкрыць літару"));
+		const minutes = puzzle.grid.replaceAll("#", "").length;
+		view.unmount();
+		act(() => jest.advanceTimersByTime(60000));
+		render(<Mini {...puzzle} />);
+		expect(screen.getByLabelText("Вынік")).toHaveTextContent(
+			`З падказкамі (+${minutes}:00)`
+		);
+		expect(screen.getByLabelText("Вынік")).toHaveTextContent(
+			`${minutes}:00З падказкамі`
+		);
+	});
+	test("clean solves share only the result and gated link", async () => {
+		const puzzle = dailyPuzzle();
+		render(<Mini {...puzzle} />);
+		act(() => jest.advanceTimersByTime(64000));
+		for (const c of puzzle.grid)
+			if (c !== "#") fireEvent.keyDown(window, { key: c });
+		expect(screen.getByLabelText("Вынік")).toHaveTextContent("Без падказак");
+		const share = jest.fn().mockResolvedValue(undefined);
+		Object.defineProperty(navigator, "share", {
+			configurable: true,
+			value: share,
+		});
+		try {
+			await act(async () => {
+				fireEvent.click(screen.getByText("Падзяліцца"));
+			});
+			expect(share).toHaveBeenCalledWith({
+				text: `Міні-крыжаванка №33\n⏱ 01:04 · Без падказак\n🔥 Дзён запар: 1\n\nА ты за колькі?\nhttps://slovy.games/mini?show=true`,
+			});
+		} finally {
+			Reflect.deleteProperty(navigator, "share");
+		}
+	});
+	test("existing untimed saves and practice puzzles do not start a timer", () => {
+		const puzzle = dailyPuzzle();
+		localStorage.setItem(puzzle.storageKey, puzzle.grid.replaceAll("#", " "));
+		const view = render(<Mini {...puzzle} />);
+		expect(screen.queryByLabelText("Вынік")).toBeNull();
+		view.rerender(<Mini {...dailyPuzzle("1")} />);
+		expect(screen.getByText("Трэніроўка")).toBeInTheDocument();
+		expect(localStorage.length).toBe(1);
+	});
 });
