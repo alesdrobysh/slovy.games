@@ -2,9 +2,8 @@
 import { Board } from "./Board";
 import { ActiveClue, ClueList } from "./Clues";
 import { useCompetition } from "../lib/competition";
-import { MiniHeader } from "./MiniHeader";
 import { Completion, PuzzleControls } from "./PuzzleControls";
-import { Result, Timer } from "./Result";
+import { Result } from "./Result";
 import type { dailyPuzzle } from "../lib/schedule";
 import { usePuzzle } from "../lib/usePuzzle";
 
@@ -20,18 +19,6 @@ function Puzzle({ date, today, selected, grid, clues, storageKey }: Props) {
 	const { active, lines, letters, checking, solved } = game;
 	return (
 		<main className="theme-mini mx-auto max-w-5xl px-inset-sm pb-inset-xl">
-			<MiniHeader
-				hasErrors={game.full && !solved}
-				date={date}
-				today={today}
-				selected={selected}
-			>
-				{run && !solved ? (
-					<Timer run={run} />
-				) : !isToday ? (
-					<span className="text-right text-xs text-ink-muted">Трэніроўка</span>
-				) : null}
-			</MiniHeader>
 			<div className="grid lg:grid-cols-2 gap-inset-lg lg:gap-section-gap pt-flow-xs sm:pt-inset-sm lg:pt-inset-xl">
 				<div className="mx-auto w-full max-w-md flex flex-col gap-flow-xs sm:gap-flow-sm">
 					<ActiveClue
