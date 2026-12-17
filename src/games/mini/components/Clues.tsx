@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
-import type { Entry } from "./entries";
+import type { Entry } from "../lib/entries";
 
 export function ActiveClue({
 	active,

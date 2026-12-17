@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { clock, duration, type Run, statistics } from "./competition";
+import { clock, duration, type Run, statistics } from "../lib/competition";
 
 export function Timer({ run }: { run: Run }) {
 	const [now, setNow] = useState(run.start);

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { MiniStats } from "./MiniStats";
+import { MiniStats } from "@/games/mini/stats/MiniStats";
 export const metadata = {
 	title: "Статыстыка · Міні-крыжаванка",
 	robots: { index: false },

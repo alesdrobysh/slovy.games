@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
 import { StatCard } from "@/shared/components/ui/StatCard";
 import { useMinskDate } from "@/shared/hooks/useTodayLabel";
 import { formatDateBel } from "@/shared/lib/formatDate";
-import { puzzleDate, puzzleNumber } from "../calendar";
-import { clock, historyFor, summarize } from "../competition";
+import { puzzleDate, puzzleNumber } from "../lib/calendar";
+import { clock, historyFor, summarize } from "../lib/competition";
 
 export function MiniStats() {
 	const date = useMinskDate();

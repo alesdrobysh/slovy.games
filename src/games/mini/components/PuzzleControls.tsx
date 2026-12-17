@@ -1,7 +1,7 @@
 import { Delete, Lightbulb, ListChecks } from "lucide-react";
 import Link from "next/link";
-import { CHECK, REVEAL } from "./competition";
-import { keyboard } from "./keyboard";
+import { CHECK, REVEAL } from "../lib/competition";
+import { keyboard } from "../lib/keyboard";
 
 export function Completion({ isToday }: { isToday: boolean }) {
 	return (

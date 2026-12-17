@@ -1,4 +1,4 @@
-import type { Entry } from "./entries";
+import type { Entry } from "../lib/entries";
 
 type BoardProps = {
 	grid: string;

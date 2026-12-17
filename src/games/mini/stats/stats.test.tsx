@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
-import { historyFor, summarize } from "../competition";
-import StatsPage from "./page";
+import { historyFor, summarize } from "../lib/competition";
+import StatsPage from "../../../app/mini/stats/page";
 
 jest.mock("next/navigation", () => ({
 	notFound: () => {

@@ -1,5 +1,5 @@
-import clues from "@/data/mini/clues.json";
-import grids from "@/data/mini/grids.json";
+import clues from "../data/clues.json";
+import grids from "../data/grids.json";
 import { getMskDateString } from "@/shared/lib/timezone";
 import { puzzleNumber } from "./calendar";
 import { entries } from "./entries";

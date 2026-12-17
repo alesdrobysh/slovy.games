@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import { Mini } from "./Mini";
-import { dailyPuzzle } from "./schedule";
+import { Mini } from "@/games/mini/components/Mini";
+import { dailyPuzzle } from "@/games/mini/lib/schedule";
 
 export const metadata = { title: "Міні-крыжаванка", robots: { index: false } };
 

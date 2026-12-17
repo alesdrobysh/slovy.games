@@ -1,11 +1,11 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import clues from "@/data/mini/clues.json";
-import grids from "@/data/mini/grids.json";
-import { statistics } from "./competition";
-import { entries } from "./entries";
-import { Mini } from "./Mini";
-import MiniPage from "./page";
-import { dailyPuzzle } from "./schedule";
+import clues from "./data/clues.json";
+import grids from "./data/grids.json";
+import { statistics } from "./lib/competition";
+import { entries } from "./lib/entries";
+import { Mini } from "./components/Mini";
+import MiniPage from "../../app/mini/page";
+import { dailyPuzzle } from "./lib/schedule";
 
 const mockRouter = { refresh: jest.fn() };
 jest.mock("next/navigation", () => ({

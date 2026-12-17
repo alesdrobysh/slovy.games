@@ -1,12 +1,12 @@
 "use client";
 import { Board } from "./Board";
 import { ActiveClue, ClueList } from "./Clues";
-import { useCompetition } from "./competition";
+import { useCompetition } from "../lib/competition";
 import { MiniHeader } from "./MiniHeader";
 import { Completion, PuzzleControls } from "./PuzzleControls";
 import { Result, Timer } from "./Result";
-import type { dailyPuzzle } from "./schedule";
-import { usePuzzle } from "./usePuzzle";
+import type { dailyPuzzle } from "../lib/schedule";
+import { usePuzzle } from "../lib/usePuzzle";
 
 type Props = ReturnType<typeof dailyPuzzle>;
 

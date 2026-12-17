@@ -7,7 +7,7 @@ import {
 	getMskDateString,
 	msUntilNextMskMidnight,
 } from "@/shared/lib/timezone";
-import type { dailyPuzzle } from "./schedule";
+import type { dailyPuzzle } from "../lib/schedule";
 
 type HeaderProps = Pick<
 	ReturnType<typeof dailyPuzzle>,
