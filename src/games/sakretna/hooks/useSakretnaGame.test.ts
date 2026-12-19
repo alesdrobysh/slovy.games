@@ -148,6 +148,9 @@ it("tracks unique attempts and one start in StrictMode, including misses", async
 		act(() => result.current.setInput(word));
 		act(() => result.current.submitGuess());
 	}
+	expect(jest.mocked(posthog.capture).mock.calls[1][1]).not.toHaveProperty(
+		"word"
+	);
 	expect(jest.mocked(posthog.capture).mock.calls).toEqual([
 		[
 			"sakretna_game_started",
@@ -161,7 +164,6 @@ it("tracks unique attempts and one start in StrictMode, including misses", async
 		[
 			"sakretna_guess_submitted",
 			expect.objectContaining({
-				word: "аўтамабіль",
 				is_hit: false,
 				attempts: 1,
 			}),

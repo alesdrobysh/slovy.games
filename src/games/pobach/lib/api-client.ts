@@ -3,12 +3,6 @@ export interface ApiResult<T> {
 	data: T;
 }
 
-async function getJson<T>(url: string): Promise<ApiResult<T>> {
-	const res = await fetch(url);
-	const data = await res.json();
-	return { ok: res.ok, data };
-}
-
 async function postJson<T>(url: string, body: unknown): Promise<ApiResult<T>> {
 	const res = await fetch(url, {
 		method: "POST",
@@ -32,8 +26,7 @@ export function fetchGuess(
 	word: string,
 	dayIndex: number | null
 ): Promise<ApiResult<GuessData>> {
-	const params = new URLSearchParams({ word, dayIndex: String(dayIndex) });
-	return getJson<GuessData>(`/api/pobach/guess?${params}`);
+	return postJson<GuessData>("/api/pobach/guess", { word, dayIndex });
 }
 
 export interface HintData {
@@ -46,7 +39,6 @@ export interface HintData {
 export function fetchHint(params: {
 	bestRank: number;
 	usedRanks: number[];
-	sessionId: string;
 	dayIndex: number | null;
 }): Promise<ApiResult<HintData>> {
 	return postJson<HintData>("/api/pobach/hint", params);

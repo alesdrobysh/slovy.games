@@ -18,7 +18,6 @@ import { vibrate } from "@/games/pobach/lib/haptics";
 import {
 	cleanupOldHistoryEntries,
 	getCurrentDayIndex,
-	getSessionId,
 	loadGameState,
 	migrateStorage,
 	saveGameResult,
@@ -36,7 +35,6 @@ export interface GameState {
 	dayIndex: number | null;
 	sessionDayIndex: number | null;
 	won: boolean;
-	sessionId: string;
 	gameOver: boolean;
 	targetWord: string;
 }
@@ -64,7 +62,6 @@ export function useGame(): UseGameReturn {
 	const [dayIndex, setDayIndex] = useState<number | null>(null);
 	const [sessionDayIndex, setSessionDayIndex] = useState<number | null>(null);
 	const [won, setWon] = useState(false);
-	const [sessionId, setSessionId] = useState<string>("");
 	const [gameOver, setGameOver] = useState(false);
 	const [targetWord, setTargetWord] = useState<string>("");
 
@@ -75,14 +72,11 @@ export function useGame(): UseGameReturn {
 		trackHint,
 		trackWin,
 		trackGiveUp,
-	} = useAnalytics(sessionId, dayIndex);
+	} = useAnalytics(sessionDayIndex);
 
 	// Initialize game on mount
 	useEffect(() => {
 		migrateStorage();
-
-		const currentSessionId = getSessionId();
-		setSessionId(currentSessionId);
 
 		cleanupOldHistoryEntries([745]);
 
@@ -173,7 +167,7 @@ export function useGame(): UseGameReturn {
 
 				if (data.isUnknown) {
 					vibrate("short");
-					trackUnknownWord(wordToGuess);
+					trackUnknownWord();
 					setErrorWord(wordToGuess);
 					setError("такога слова няма ў слоўніку");
 					setTimeout(() => {
@@ -276,7 +270,6 @@ export function useGame(): UseGameReturn {
 			const { ok, data } = await fetchHint({
 				bestRank,
 				usedRanks,
-				sessionId,
 				dayIndex: sessionDayIndex,
 			});
 
@@ -339,16 +332,7 @@ export function useGame(): UseGameReturn {
 		} finally {
 			setLoading(false);
 		}
-	}, [
-		won,
-		loading,
-		guesses,
-		sessionId,
-		sessionDayIndex,
-		dayIndex,
-		trackHint,
-		trackWin,
-	]);
+	}, [won, loading, guesses, sessionDayIndex, dayIndex, trackHint, trackWin]);
 
 	const handleGiveUp = useCallback(async () => {
 		if (dayIndex === null) return;
@@ -383,7 +367,6 @@ export function useGame(): UseGameReturn {
 			dayIndex,
 			sessionDayIndex,
 			won,
-			sessionId,
 			gameOver,
 			targetWord,
 		},

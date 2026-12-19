@@ -1,4 +1,3 @@
-import { Analytics } from "@vercel/analytics/react";
 import type { Metadata, Viewport } from "next";
 import { Literata, Wix_Madefor_Text } from "next/font/google";
 import { connection } from "next/server";
@@ -76,7 +75,6 @@ export default async function RootLayout({
 							<Footer />
 							<CookieBanner />
 							<ServiceWorkerRegistration />
-							<Analytics />
 						</BannerProvider>
 					</PostHogProvider>
 				</ThemeProvider>

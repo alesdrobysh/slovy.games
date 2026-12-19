@@ -6,15 +6,24 @@ import {
 import { gameService } from "@/games/pobach/lib/container";
 import { validateDayIndex } from "@/games/pobach/lib/utils";
 
+// Keep GET for older clients that are still open during rollout.
 export const GET = withPobachService(async (request) => {
-	const { searchParams } = new URL(request.url);
-	const word = searchParams.get("word");
+	const params = new URL(request.url).searchParams;
+	return guess(params.get("word"), params.get("dayIndex"));
+});
 
-	if (!word) {
+export const POST = withPobachService(async (request) => {
+	const body = await request.json().catch(() => null);
+	return guess(body?.word, body?.dayIndex);
+});
+
+function guess(word: unknown, rawDay: unknown) {
+	if (typeof word !== "string" || !word) {
 		return NextResponse.json({ error: "Увядзіце слова" }, { status: 400 });
 	}
-
-	const parsed = parseRequiredDayIndex(searchParams.get("dayIndex"));
+	const parsed = parseRequiredDayIndex(
+		typeof rawDay === "string" || typeof rawDay === "number" ? rawDay : null
+	);
 	if ("errorResponse" in parsed) return parsed.errorResponse;
 	const { dayIndex } = parsed;
 
@@ -32,8 +41,8 @@ export const GET = withPobachService(async (request) => {
 		{ ...result, dayIndex },
 		{
 			headers: {
-				"Cache-Control": "public, s-maxage=86400",
+				"Cache-Control": "private, no-store",
 			},
 		}
 	);
-});
+}

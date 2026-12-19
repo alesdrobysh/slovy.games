@@ -41,7 +41,6 @@ const baseState: GameState = {
 	dayIndex: 42,
 	sessionDayIndex: 42,
 	won: false,
-	sessionId: "test-session",
 	gameOver: false,
 	targetWord: "",
 };

@@ -1,58 +1,42 @@
 "use client";
 
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useMemo } from "react";
 import { AnalyticsService } from "@/games/pobach/lib/analytics-service";
 
-export function useAnalytics(sessionId: string, dayIndex: number | null) {
-	const analyticsRef = useRef<AnalyticsService | null>(null);
-
-	const analytics = useMemo(() => {
-		if (!sessionId) return null;
-
-		if (!analyticsRef.current || analyticsRef.current.sessionId !== sessionId) {
-			analyticsRef.current = new AnalyticsService(sessionId);
-		}
-		if (dayIndex !== null) {
-			analyticsRef.current.setDayIndex(dayIndex);
-		}
-		return analyticsRef.current;
-	}, [sessionId, dayIndex]);
-
+export function useAnalytics(dayIndex: number | null) {
+	const analytics = useMemo(() => new AnalyticsService(dayIndex), [dayIndex]);
 	const trackGameStart = useCallback(() => {
-		analytics?.trackGameStart();
+		analytics.trackGameStart();
 	}, [analytics]);
 
 	const trackGuess = useCallback(
 		(word: string, rank: number, similarity: number) => {
-			analytics?.trackGuess(word, rank, similarity);
+			analytics.trackGuess(word, rank, similarity);
 		},
 		[analytics]
 	);
 
-	const trackUnknownWord = useCallback(
-		(word: string) => {
-			analytics?.trackUnknownWord(word);
-		},
-		[analytics]
-	);
+	const trackUnknownWord = useCallback(() => {
+		analytics.trackUnknownWord();
+	}, [analytics]);
 
 	const trackHint = useCallback(
 		(word: string, rank: number) => {
-			analytics?.trackHint(word, rank);
+			analytics.trackHint(word, rank);
 		},
 		[analytics]
 	);
 
 	const trackWin = useCallback(
 		(attempts: number) => {
-			analytics?.trackWin(attempts);
+			analytics.trackWin(attempts);
 		},
 		[analytics]
 	);
 
 	const trackGiveUp = useCallback(
 		(attempts: number, bestRank: number) => {
-			analytics?.trackGiveUp(attempts, bestRank);
+			analytics.trackGiveUp(attempts, bestRank);
 		},
 		[analytics]
 	);
