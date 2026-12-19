@@ -4,7 +4,7 @@ import posthog from "posthog-js";
 import { createContext, useContext, useEffect, useState } from "react";
 
 const KEY = "analytics_consent_v2";
-const LIFETIME = 180 * 24 * 60 * 60 * 1000;
+const LIFETIME = 365 * 24 * 60 * 60 * 1000;
 const token = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 
 type Choice = "allowed" | "denied";

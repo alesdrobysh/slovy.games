@@ -75,7 +75,9 @@ it("expires even in an open tab", () => {
 	jest.useFakeTimers();
 	const { result } = mount();
 	act(() => result.current.decide("allowed"));
-	act(() => jest.advanceTimersByTime(180 * 86400000));
+	act(() => jest.advanceTimersByTime(365 * 86400000 - 1));
+	expect(result.current.choice).toBe("allowed");
+	act(() => jest.advanceTimersByTime(1));
 	expect(result.current.choice).toBe("pending");
 	expect(posthog.opt_out_capturing).toHaveBeenCalled();
 });
