@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { getMskDateString } from "@/shared/lib/timezone";
+import { puzzleDate } from "./calendar";
 
-const prefix = "mini:score:v1:";
-const pendingPrefix = "mini:assisted:v1:";
+const prefix = "mini:score:v2:";
+const pendingPrefix = "mini:assisted:v2:";
 export type Run = {
 	start: number;
 	assisted: boolean;
@@ -19,9 +20,20 @@ export function clock(seconds: number) {
 		.join(":");
 }
 
+// The old calendar reused day numbers. Only trust a legacy run from this Minsk date.
+function legacyRun(day: number, date: string) {
+	const raw = localStorage.getItem(`mini:score:v1:${day}`);
+	if (!raw) return null;
+	const run = JSON.parse(raw);
+	const midnight = Date.parse(`${date}T00:00:00+03:00`);
+	return run?.start >= midnight && run.start < midnight + 86400000 ? run : null;
+}
+
 function read(day: number): Run | null {
 	try {
-		const r = JSON.parse(localStorage.getItem(prefix + day) ?? "null");
+		const date = puzzleDate(day);
+		const raw = localStorage.getItem(prefix + date);
+		const r = raw ? JSON.parse(raw) : legacyRun(day, date);
 		if (
 			Number.isSafeInteger(r?.start) &&
 			r.start > 0 &&
@@ -41,34 +53,38 @@ function read(day: number): Run | null {
 
 function save(day: number, run: Run) {
 	try {
-		localStorage.setItem(prefix + day, JSON.stringify(run));
+		localStorage.setItem(prefix + puzzleDate(day), JSON.stringify(run));
 	} catch {}
 }
 
-export function useCompetition(day: number, date: string, storageKey: string) {
+export function readProgress(storageKey: string, grid: string, day: number) {
+	const saved = localStorage.getItem(storageKey);
+	if (saved !== null || localStorage.getItem(prefix + puzzleDate(day)) !== null)
+		return saved;
+	const run = read(day);
+	if (!run) return null;
+	// Pilot boards lack a date. A matching timed run confirms daily play.
+	const legacy = localStorage.getItem(`mini:v1:${grid}`);
+	const solved = legacy === grid.replaceAll("#", " ");
+	return solved === (run.finish !== null) ? legacy : null;
+}
+
+export function useCompetition(day: number, date: string) {
 	const [run, setRun] = useState<Run | null>(null);
 	const [pendingAssistance, setPendingAssistance] = useState(false);
 	useEffect(() => {
 		if (!day) return;
 		try {
-			setPendingAssistance(localStorage.getItem(pendingPrefix + day) === "1");
+			setPendingAssistance(localStorage.getItem(pendingPrefix + date) === "1");
 		} catch {}
-		const existing = read(day);
-		if (existing) {
-			setRun(existing);
-			return;
-		}
-		// Only start a timed run when the player enters a fresh puzzle.
-		try {
-			if (localStorage.getItem(storageKey)?.trim()) return;
-		} catch {}
-	}, [day, storageKey]);
+		setRun(read(day));
+	}, [day, date]);
 	function update(assisted: boolean, solved: boolean) {
-		if (date !== getMskDateString()) return;
+		if (!day || date !== getMskDateString()) return;
 		if (!run && assisted && !solved) {
 			setPendingAssistance(true);
 			try {
-				localStorage.setItem(pendingPrefix + day, "1");
+				localStorage.setItem(pendingPrefix + date, "1");
 			} catch {}
 			return;
 		}
@@ -90,7 +106,7 @@ export function useCompetition(day: number, date: string, storageKey: string) {
 		setRun(next);
 		setPendingAssistance(false);
 		try {
-			localStorage.removeItem(pendingPrefix + day);
+			localStorage.removeItem(pendingPrefix + date);
 		} catch {}
 	}
 	return { run, update };

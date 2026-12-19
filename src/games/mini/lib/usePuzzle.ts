@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { readProgress } from "./competition";
 import { type Entry, entries } from "./entries";
 import { alphabet, useKeyboard } from "./keyboard";
 
@@ -6,7 +7,8 @@ export function usePuzzle(
 	grid: string,
 	clues: Record<string, string>,
 	storageKey: string,
-	update: (assisted: boolean, solved: boolean) => void
+	update: (assisted: boolean, solved: boolean) => void,
+	day: number
 ) {
 	const lines = entries(grid, clues);
 	const [cell, select] = useState(lines[0].cells[0]);
@@ -26,7 +28,7 @@ export function usePuzzle(
 	const full = [...grid].every((c, i) => c === "#" || letters[i] !== " ");
 	useEffect(() => {
 		try {
-			const saved = localStorage.getItem(storageKey);
+			const saved = readProgress(storageKey, grid, day);
 			if (
 				saved?.length === 25 &&
 				[...saved].every((c) => c === " " || alphabet.includes(c))
@@ -38,7 +40,7 @@ export function usePuzzle(
 				if (empty >= 0) select(empty);
 			}
 		} catch {}
-	}, [storageKey, grid]);
+	}, [storageKey, grid, day]);
 
 	function go(line: Entry) {
 		orient(line.down);

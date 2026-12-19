@@ -1,4 +1,5 @@
 "use client";
+import { useMinskDate } from "@/shared/hooks/useTodayLabel";
 import { useCompetition } from "../lib/competition";
 import { dailyPuzzle } from "../lib/schedule";
 import { usePuzzle } from "../lib/usePuzzle";
@@ -8,10 +9,15 @@ import { Completion, PuzzleControls } from "./PuzzleControls";
 import { Result } from "./Result";
 
 export function Mini() {
-	const { date, today, grid, clues, storageKey } = dailyPuzzle();
+	const date = useMinskDate();
+	return date ? <DailyGame key={date} date={date} /> : null;
+}
 
-	const { run, update } = useCompetition(today, date, storageKey);
-	const game = usePuzzle(grid, clues, storageKey, update);
+function DailyGame({ date }: { date: string }) {
+	const { today, grid, clues, storageKey } = dailyPuzzle(date);
+
+	const { run, update } = useCompetition(today, date);
+	const game = usePuzzle(grid, clues, storageKey, update, today);
 	const { active, lines, letters, checking, solved } = game;
 	return (
 		<main className="mx-auto max-w-5xl px-inset-sm pb-inset-xl">
