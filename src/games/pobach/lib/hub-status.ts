@@ -16,7 +16,6 @@ export function getHubStatus(): GameHubStatus {
 	);
 
 	const won = todayRecord?.won ?? currentGame?.won ?? false;
-	const inProgress = !won && !!currentGame && !currentGame.gameOver;
 	const guessCount = currentGame?.guesses.length ?? 0;
 
 	let status: GameCardStatus = "not_started";
@@ -29,7 +28,10 @@ export function getHubStatus(): GameHubStatus {
 			attempts > 0
 				? `Разгадана за ${attempts} ${pluralize(attempts, "спроба", "accusative")}`
 				: "Разгадана";
-	} else if (inProgress) {
+	} else if (todayRecord || currentGame?.gameOver) {
+		status = "given_up";
+		progressText = "Здаліся";
+	} else if (currentGame) {
 		status = "in_progress";
 		progressText =
 			guessCount > 0
