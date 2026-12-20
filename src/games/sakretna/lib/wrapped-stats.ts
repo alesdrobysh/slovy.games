@@ -127,7 +127,7 @@ export function getWrappedStats(
 	if (opener) {
 		highlights.push({
 			key: "openingWord",
-			label: "Стартавое слова",
+			label: "Стартавае слова",
 			value: opener.word,
 			caption: `${opener.games} ${pluralize(opener.games, "расследаванне")}`,
 		});
