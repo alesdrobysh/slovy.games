@@ -7,10 +7,7 @@ export function AnalyticsSettings() {
 	const { choice, decide, browserId } = useAnalytics();
 	if (choice === "loading") return null;
 	return (
-		<section className="space-y-flow-md">
-			<Typography variant="heading" as="h2">
-				Налады аналітыкі
-			</Typography>
+		<div className="flex flex-col gap-flow-md">
 			<div role="status">
 				<Typography variant="body">
 					{choice === "allowed"
@@ -37,6 +34,6 @@ export function AnalyticsSettings() {
 					<Button onClick={() => decide("allowed")}>Дазволіць аналітыку</Button>
 				)}
 			</div>
-		</section>
+		</div>
 	);
 }

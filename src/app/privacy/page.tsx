@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Nav } from "@/shared/components/Nav";
 import { Typography } from "@/shared/components/ui/Typography";
 import { AnalyticsSettings } from "./AnalyticsSettings";
@@ -7,6 +8,23 @@ import { AnalyticsSettings } from "./AnalyticsSettings";
 export const metadata: Metadata = {
 	title: "Прыватнасць",
 };
+
+function PrivacySection({
+	title,
+	children,
+}: {
+	title: string;
+	children: ReactNode;
+}) {
+	return (
+		<section>
+			<Typography variant="heading" as="h2">
+				{title}
+			</Typography>
+			<div className="flex flex-col gap-flow-md">{children}</div>
+		</section>
+	);
+}
 
 export default function PrivacyPage() {
 	return (
@@ -22,18 +40,17 @@ export default function PrivacyPage() {
 					</Typography>
 				</Link>
 
-				<div className="space-y-inset-xl">
-					<Typography variant="title" as="h1">
-						Прыватнасць
-					</Typography>
-					<Typography variant="body">
-						У «Словы» можна гуляць без рэгістрацыі і без аналітыкі. Мы не
-						выкарыстоўваем гульнявыя даныя для рэкламы.
-					</Typography>
-					<section className="space-y-flow-md">
-						<Typography variant="heading" as="h2">
-							Аналітыка са згоды гульца
+				<div className="flex flex-col gap-inset-xl">
+					<header>
+						<Typography variant="title" as="h1">
+							Прыватнасць
 						</Typography>
+						<Typography variant="body">
+							У «Словы» можна гуляць без рэгістрацыі і без аналітыкі. Мы не
+							выкарыстоўваем гульнявыя даныя для рэкламы.
+						</Typography>
+					</header>
+					<PrivacySection title="Аналітыка са згоды гульца">
 						<Typography variant="body">
 							Калі вы дазволіце, мы будзем перадаваць у PostHog даныя пра
 							наведаныя старонкі, час гульні, браўзер і прыладу, а таксама пра
@@ -46,18 +63,17 @@ export default function PrivacyPage() {
 							паміж наведваннямі. Так мы бачым, якія заданні занадта складаныя і
 							як часта гульцы вяртаюцца. Запіс экрана выключаны.
 						</Typography>
-					</section>
-					<AnalyticsSettings />
-					<Typography variant="body">
-						Браўзер запамінае ваш выбар на 365 дзён. Змяніць яго можна на гэтай
-						старонцы ў любы час. Калі вы адклічаце згоду, збор спыніцца, а
-						гульнявы прагрэс застанецца. Каб запытаць ранейшыя даныя, захавайце
-						ідэнтыфікатар перад адкліканнем згоды.
-					</Typography>
-					<section className="space-y-flow-md">
-						<Typography variant="heading" as="h2">
-							Што патрэбна для гульні
+					</PrivacySection>
+					<PrivacySection title="Налады аналітыкі">
+						<AnalyticsSettings />
+						<Typography variant="body">
+							Браўзер запамінае ваш выбар на 365 дзён. Змяніць яго можна на
+							гэтай старонцы ў любы час. Калі вы адклічаце згоду, збор спыніцца,
+							а гульнявы прагрэс застанецца. Каб запытаць ранейшыя даныя,
+							захавайце ідэнтыфікатар перад адкліканнем згоды.
 						</Typography>
+					</PrivacySection>
+					<PrivacySection title="Што патрэбна для гульні">
 						<Typography variant="body">
 							Прагрэс, статыстыка і налады захоўваюцца ў браўзеры на вашай
 							прыладзе. Калі вы ачысціце даныя сайта, гэтыя запісы могуць
@@ -70,11 +86,8 @@ export default function PrivacyPage() {
 							на платформе Vercel, якая апрацоўвае сеткавыя запыты, у тым ліку
 							IP-адрас, каб паказваць старонкі і забяспечваць працу сайта.
 						</Typography>
-					</section>
-					<section className="space-y-flow-md">
-						<Typography variant="heading" as="h2">
-							Дзе і як доўга захоўваюцца падзеі
-						</Typography>
+					</PrivacySection>
+					<PrivacySection title="Дзе і як доўга захоўваюцца падзеі">
 						<Typography variant="body">
 							Мы выкарыстоўваем еўрапейскі рэгіён PostHog. Стандартны тэрмін
 							захоўвання падзей у нашым праекце — 12 месяцаў. Ачыстка адбываецца
@@ -82,11 +95,8 @@ export default function PrivacyPage() {
 							наступнай ачысткі. Адкліканне згоды само па сабе не выдаляе
 							ранейшыя падзеі.
 						</Typography>
-					</section>
-					<section className="space-y-flow-md">
-						<Typography variant="heading" as="h2">
-							Вашы правы і кантакт
-						</Typography>
+					</PrivacySection>
+					<PrivacySection title="Вашы правы і кантакт">
 						<Typography variant="body">
 							Каб атрымаць копію даных, выправіць ці выдаліць іх, абмежаваць
 							апрацоўку або запярэчыць супраць яе, напішыце камандзе «Слоў» на{" "}
@@ -100,7 +110,7 @@ export default function PrivacyPage() {
 							Калі вы лічыце, што вашы правы парушаныя, вы можаце звярнуцца ў
 							орган па абароне персанальных даных у вашай краіне.
 						</Typography>
-					</section>
+					</PrivacySection>
 				</div>
 			</div>
 		</>
