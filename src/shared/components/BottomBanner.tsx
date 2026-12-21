@@ -5,7 +5,8 @@ import { Button } from "@/shared/components/ui/Button";
 
 interface BottomBannerProps {
 	ariaLabel: string;
-	message: string;
+	message: React.ReactNode;
+	secondary?: { label: string; onClick: () => void };
 	buttonLabel: string;
 	onAction: () => void;
 	isVisible: boolean;
@@ -15,6 +16,7 @@ interface BottomBannerProps {
 export function BottomBanner({
 	ariaLabel,
 	message,
+	secondary,
 	buttonLabel,
 	onAction,
 	isVisible,
@@ -47,11 +49,28 @@ export function BottomBanner({
 			className={`${themeClass} fixed bottom-0 left-0 right-0 z-40`}
 			style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
 		>
-			<div className="w-full bg-card border-t border-rule px-5 py-4 flex items-center justify-between gap-4">
+			<div
+				className={`${secondary ? "flex-col md:flex-row" : ""} w-full bg-card border-t border-rule px-inset-lg py-inset-md flex items-center justify-between gap-flow-md`}
+			>
 				<p className="text-sm text-ink-muted flex-1">{message}</p>
-				<Button onClick={onAction} variant="solid" color="primary">
-					{buttonLabel}
-				</Button>
+				<div
+					className={
+						secondary
+							? "grid grid-cols-2 gap-flow-sm w-full md:w-auto"
+							: undefined
+					}
+				>
+					{secondary && (
+						<Button onClick={secondary.onClick}>{secondary.label}</Button>
+					)}
+					<Button
+						onClick={onAction}
+						variant={secondary ? "outline" : "solid"}
+						color={secondary ? "neutral" : "primary"}
+					>
+						{buttonLabel}
+					</Button>
+				</div>
 			</div>
 		</section>
 	);

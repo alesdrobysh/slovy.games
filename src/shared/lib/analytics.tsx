@@ -1,97 +1,154 @@
 "use client";
 
 import posthog from "posthog-js";
-import { PostHogProvider as PHProvider } from "posthog-js/react";
-import {
-	createContext,
-	useCallback,
-	useContext,
-	useEffect,
-	useState,
-} from "react";
-import { useTheme } from "@/shared/hooks/useTheme";
-import { isNoisyAutocapture } from "@/shared/lib/filterAutocapture";
+import { createContext, useContext, useEffect, useState } from "react";
 
-const CONSENT_KEY = "cookie_consent";
+const KEY = "analytics_consent_v2";
+const LIFETIME = 365 * 24 * 60 * 60 * 1000;
+const token = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 
-export interface AnalyticsContextValue {
-	isInitialized: boolean;
-	hasConsented: boolean | null;
-	giveConsent: () => void;
+type Choice = "allowed" | "denied";
+type Decision = { choice: Choice; expires: number };
+interface AnalyticsContextValue {
+	choice: Choice | "pending" | "loading";
+	decide: (choice: Choice) => void;
+	browserId?: string;
 }
 
-export const AnalyticsContext = createContext<AnalyticsContextValue | null>(
-	null
-);
+const AnalyticsContext = createContext<AnalyticsContextValue | null>(null);
 
-export function useAnalytics(): AnalyticsContextValue {
+export function useAnalytics() {
 	const ctx = useContext(AnalyticsContext);
 	if (!ctx) throw new Error("useAnalytics must be used within PostHogProvider");
 	return ctx;
 }
 
-function initPostHog(): boolean {
-	const key = process.env.NEXT_PUBLIC_POSTHOG_KEY;
-	const host = process.env.NEXT_PUBLIC_POSTHOG_HOST;
-	if (!key || !host) {
-		if (process.env.NODE_ENV !== "production") {
-			const variable = key
-				? "NEXT_PUBLIC_POSTHOG_HOST"
-				: "NEXT_PUBLIC_POSTHOG_KEY";
-			throw new Error(
-				`${variable} variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once ${variable} is configured`
-			);
-		}
-		return false;
+function readDecision(): Decision | null {
+	try {
+		const value = JSON.parse(localStorage.getItem(KEY) ?? "null");
+		const now = Date.now();
+		if (
+			(value?.choice === "allowed" || value?.choice === "denied") &&
+			Number.isSafeInteger(value.expires) &&
+			value.expires > now &&
+			value.expires <= now + LIFETIME
+		)
+			return value;
+	} catch {
+		/* Missing or inaccessible storage never grants consent. */
 	}
-	// biome-ignore lint/suspicious/noExplicitAny: posthog internal property
-	if ((posthog as any).__loaded) return true;
-	posthog.init(key, {
-		api_host: "/a",
-		person_profiles: "identified_only",
-		persistence: "localStorage",
-		autocapture: true,
-		capture_pageview: true,
-		capture_pageleave: true,
-		capture_exceptions: true,
-		before_send: (event) => (isNoisyAutocapture(event) ? null : event),
-	});
-	return true;
+	return null;
+}
+
+function syncPostHog(allowed: boolean) {
+	if (!token || !process.env.NEXT_PUBLIC_POSTHOG_HOST) return;
+	if (!allowed) {
+		if (posthog.__loaded && !posthog.has_opted_out_capturing()) {
+			posthog.reset(true);
+			posthog.opt_out_capturing();
+			try {
+				localStorage.removeItem(`ph_${token}_posthog`);
+			} catch {
+				/* Storage may be disabled. */
+			}
+		}
+		return;
+	}
+	if (!posthog.__loaded) {
+		posthog.init(token, {
+			api_host: "/a",
+			persistence: "localStorage",
+			person_profiles: "identified_only",
+			autocapture: false,
+			capture_pageview: true,
+			capture_pageleave: false,
+			capture_exceptions: false,
+			capture_performance: false,
+			disable_session_recording: true,
+			disable_surveys: true,
+			disable_web_experiments: true,
+			disable_external_dependency_loading: true,
+			advanced_disable_flags: true,
+			request_batching: false,
+			before_send: (event) => {
+				if (!event || readDecision()?.choice !== "allowed") return null;
+				event.properties.$geoip_disable = true;
+				return event;
+			},
+		});
+	}
+	if (posthog.has_opted_out_capturing()) posthog.opt_in_capturing();
+	return posthog.get_distinct_id();
+}
+
+function load() {
+	const decision = readDecision();
+	const browserId = syncPostHog(decision?.choice === "allowed");
+	return { decision, browserId };
 }
 
 export function PostHogProvider({ children }: { children: React.ReactNode }) {
-	const { theme } = useTheme();
-	const [isInitialized, setIsInitialized] = useState(false);
-	const [hasConsented, setHasConsented] = useState<boolean | null>(null);
-
+	const [state, setState] = useState<ReturnType<typeof load>>();
 	useEffect(() => {
-		const consented = localStorage.getItem(CONSENT_KEY) === "1";
-		setHasConsented(consented);
-		if (consented && initPostHog()) {
-			setIsInitialized(true);
+		try {
+			localStorage.removeItem("pobach_session_id");
+			localStorage.removeItem("cookie_consent");
+			// Never reuse an identifier collected under the old notice.
+			if (!readDecision() && token)
+				localStorage.removeItem(`ph_${token}_posthog`);
+		} catch {
+			/* Storage may be disabled. */
 		}
+		const refresh = () => setState(load());
+		const changed = (event: StorageEvent) => {
+			if (event.key === KEY || event.key === null) refresh();
+		};
+		refresh();
+		window.addEventListener("storage", changed);
+		window.addEventListener("pageshow", refresh);
+		return () => {
+			window.removeEventListener("storage", changed);
+			window.removeEventListener("pageshow", refresh);
+		};
 	}, []);
-
+	const expires = state?.decision?.expires;
 	useEffect(() => {
-		if (isInitialized) {
-			posthog.register({ theme });
+		if (!expires) return;
+		// Browser timeouts are signed 32-bit milliseconds.
+		let timer: number;
+		function check() {
+			const remaining = (expires ?? 0) - Date.now();
+			if (remaining <= 0) setState(load());
+			else timer = window.setTimeout(check, Math.min(remaining, 2_000_000_000));
 		}
-	}, [theme, isInitialized]);
+		check();
+		return () => window.clearTimeout(timer);
+	}, [expires]);
 
-	const giveConsent = useCallback(() => {
-		localStorage.setItem(CONSENT_KEY, "1");
-		setHasConsented(true);
-		if (initPostHog()) {
-			setIsInitialized(true);
-			posthog.capture("cookie_consent_given");
+	function decide(choice: Choice) {
+		try {
+			localStorage.setItem(
+				KEY,
+				JSON.stringify({ choice, expires: Date.now() + LIFETIME })
+			);
+			setState(load());
+		} catch {
+			syncPostHog(false);
+			setState({
+				decision: { choice: "denied", expires: Date.now() + LIFETIME },
+				browserId: undefined,
+			});
 		}
-	}, []);
-
+	}
 	return (
 		<AnalyticsContext.Provider
-			value={{ isInitialized, hasConsented, giveConsent }}
+			value={{
+				choice: state ? (state.decision?.choice ?? "pending") : "loading",
+				decide,
+				browserId: state?.browserId,
+			}}
 		>
-			<PHProvider client={posthog}>{children}</PHProvider>
+			{children}
 		</AnalyticsContext.Provider>
 	);
 }

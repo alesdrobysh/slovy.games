@@ -8,6 +8,7 @@ import {
 	type LucideIcon,
 	Moon,
 	MoreHorizontal,
+	Shield,
 	Sun,
 } from "lucide-react";
 import Link from "next/link";
@@ -296,6 +297,9 @@ export function Nav({
 					<div className="my-flow-sm border-t border-rule" />
 					<MenuRow icon={theme === "light" ? Moon : Sun} onClick={toggleTheme}>
 						{theme === "light" ? "Цёмная тэма" : "Светлая тэма"}
+					</MenuRow>
+					<MenuRow icon={Shield} href="/privacy" onClick={closeMenu}>
+						Прыватнасць і аналітыка
 					</MenuRow>
 					<MenuRow icon={Info} href="/about" onClick={closeMenu}>
 						Пра праект

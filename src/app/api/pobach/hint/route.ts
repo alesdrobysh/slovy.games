@@ -16,7 +16,7 @@ export const POST = withPobachService(async (request) => {
 		return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
 	}
 
-	const { bestRank, usedRanks = [], sessionId: _sessionId, dayIndex } = body;
+	const { bestRank, usedRanks = [], dayIndex } = body;
 
 	if (typeof bestRank !== "number" || bestRank < 1) {
 		return NextResponse.json(

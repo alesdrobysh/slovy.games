@@ -6,15 +6,24 @@ import {
 import { gameService } from "@/games/pobach/lib/container";
 import { validateDayIndex } from "@/games/pobach/lib/utils";
 
+// Only dictionary results are shared across players for a given day.
 export const GET = withPobachService(async (request) => {
-	const { searchParams } = new URL(request.url);
-	const word = searchParams.get("word");
+	const params = new URL(request.url).searchParams;
+	return guess(params.get("word"), params.get("dayIndex"), true);
+});
 
-	if (!word) {
+export const POST = withPobachService(async (request) => {
+	const body = await request.json().catch(() => null);
+	return guess(body?.word, body?.dayIndex);
+});
+
+function guess(word: unknown, rawDay: unknown, cacheable = false) {
+	if (typeof word !== "string" || !word) {
 		return NextResponse.json({ error: "Увядзіце слова" }, { status: 400 });
 	}
-
-	const parsed = parseRequiredDayIndex(searchParams.get("dayIndex"));
+	const parsed = parseRequiredDayIndex(
+		typeof rawDay === "string" || typeof rawDay === "number" ? rawDay : null
+	);
 	if ("errorResponse" in parsed) return parsed.errorResponse;
 	const { dayIndex } = parsed;
 
@@ -32,8 +41,11 @@ export const GET = withPobachService(async (request) => {
 		{ ...result, dayIndex },
 		{
 			headers: {
-				"Cache-Control": "public, s-maxage=86400",
+				"Cache-Control":
+					cacheable && result.isUnknown === false
+						? "public, s-maxage=86400"
+						: "private, no-store",
 			},
 		}
 	);
-});
+}

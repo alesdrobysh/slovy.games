@@ -30,7 +30,9 @@ export function trackSakretnaTransition(
 	if (guessed) {
 		posthog.capture("sakretna_guess_submitted", {
 			...properties,
-			word: current.guesses[current.guesses.length - 1],
+			...(current.errorType === null
+				? { word: current.guesses[current.guesses.length - 1] }
+				: {}),
 			is_hit: current.errorType === null,
 		});
 	}

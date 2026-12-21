@@ -11,8 +11,6 @@ const STORAGE_KEY = "pobach_storage";
 
 import { getGameDay } from "@/shared/lib/timezone";
 
-const SESSION_KEY = "pobach_session_id";
-
 // Get current day index using Minsk time (UTC+3)
 export function getCurrentDayIndex(): number {
 	return getGameDay("pobach");
@@ -282,24 +280,4 @@ export function getHistory(): HistoryRecord[] {
 		console.error("Failed to get history:", error);
 		return [];
 	}
-}
-
-function generateUUID(): string {
-	if (typeof crypto !== "undefined" && crypto.randomUUID) {
-		return crypto.randomUUID();
-	}
-	return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
-		const r = (Math.random() * 16) | 0;
-		return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
-	});
-}
-
-// Get or create session ID
-export function getSessionId(): string {
-	let sessionId = localStorage.getItem(SESSION_KEY);
-	if (!sessionId) {
-		sessionId = generateUUID();
-		localStorage.setItem(SESSION_KEY, sessionId);
-	}
-	return sessionId;
 }

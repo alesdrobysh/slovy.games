@@ -46,7 +46,6 @@ export interface HintData {
 export function fetchHint(params: {
 	bestRank: number;
 	usedRanks: number[];
-	sessionId: string;
 	dayIndex: number | null;
 }): Promise<ApiResult<HintData>> {
 	return postJson<HintData>("/api/pobach/hint", params);
