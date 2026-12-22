@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import type { GameActions, GameState } from "@/games/pobach/hooks/useGame";
+import GiveUpModal from "@/shared/components/GiveUpModal";
 import { Typography } from "@/shared/components/ui/Typography";
 import FinishCard from "./FinishCard";
-import GiveUpModal from "./GiveUpModal";
 import GuessCard from "./GuessCard";
 import GuessInput from "./GuessInput";
 import GuessList from "./GuessList";
@@ -77,14 +77,11 @@ export function GamePageContent({ state, actions }: GamePageContentProps) {
 			) : (
 				lastGuess && (
 					<output aria-live="polite" className="block mb-inset-lg">
-						<Typography
-							variant="overline"
-							as="p"
-							className="text-ink-soft"
-							style={{ marginBottom: "var(--space-flow-md)" }}
-						>
-							Апошняе слова:
-						</Typography>
+						<div className="mb-flow-md">
+							<Typography variant="overline" as="p" tone="soft">
+								Апошняе слова:
+							</Typography>
+						</div>
 						<GuessCard guess={lastGuess} highlight />
 					</output>
 				)

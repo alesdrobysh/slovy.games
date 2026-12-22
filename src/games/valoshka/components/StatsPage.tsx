@@ -105,33 +105,27 @@ export function StatsPage() {
 
 			{hasDistribution && (
 				<>
-					<Typography
-						variant="heading"
-						as="h2"
-						className="mt-inset-xl mb-flow-lg text-ink"
-					>
-						Размеркаванне рангаў
-					</Typography>
+					<div className="mt-inset-xl mb-flow-lg">
+						<Typography variant="heading" as="h2" tone="ink">
+							Размеркаванне рангаў
+						</Typography>
+					</div>
 					<RankDistributionChart distribution={rankDistribution} />
 				</>
 			)}
 
-			<Typography
-				variant="heading"
-				as="h2"
-				className="mt-inset-xl mb-flow-lg text-ink"
-			>
-				Гісторыя гульняў
-			</Typography>
+			<div className="mt-inset-xl mb-flow-lg">
+				<Typography variant="heading" as="h2" tone="ink">
+					Гісторыя гульняў
+				</Typography>
+			</div>
 			<div className="bg-card ring-1 ring-rule rounded-2xl px-flow-lg">
 				{history.length === 0 ? (
-					<Typography
-						variant="body"
-						as="div"
-						className="py-inset-lg text-center text-ink-muted"
-					>
-						Пакуль няма гісторыі гульняў
-					</Typography>
+					<div className="py-inset-lg">
+						<Typography variant="body" as="div" tone="muted" align="center">
+							Пакуль няма гісторыі гульняў
+						</Typography>
+					</div>
 				) : (
 					history.map((entry) => (
 						<div
@@ -143,23 +137,23 @@ export function StatsPage() {
 									entry.rankIdx === 8 ? "bg-success" : "bg-[var(--valoshka)]"
 								}`}
 							/>
-							<Typography variant="body" as="div" className="flex-1 text-ink">
-								<span className="font-display">
-									{RANKS[entry.rankIdx]?.name ?? "—"}
-								</span>
-							</Typography>
-							<Typography
-								variant="caption"
-								as="div"
-								className="flex items-center gap-flow-md text-ink-muted"
-							>
-								<span>
-									<span className="font-display tabular-nums">
-										{entry.foundCount}
-									</span>{" "}
-									{pluralize(entry.foundCount, "слова")}
-								</span>
-								<span>{formatDateLabel(entry.date)}</span>
+							<div className="flex-1">
+								<Typography variant="body" as="div" tone="ink">
+									<span className="font-display">
+										{RANKS[entry.rankIdx]?.name ?? "—"}
+									</span>
+								</Typography>
+							</div>
+							<Typography variant="caption" as="div" tone="muted">
+								<div className="flex items-center gap-flow-md">
+									<span>
+										<span className="font-display tabular-nums">
+											{entry.foundCount}
+										</span>{" "}
+										{pluralize(entry.foundCount, "слова")}
+									</span>
+									<span>{formatDateLabel(entry.date)}</span>
+								</div>
 							</Typography>
 						</div>
 					))
@@ -181,7 +175,7 @@ export function StatsPage() {
 						aria-live="polite"
 						className="absolute -top-10 left-1/2 -translate-x-1/2 px-inset-sm py-flow-sm rounded-lg bg-ink text-paper text-xs font-medium whitespace-nowrap shadow-lg"
 					>
-						Скапіравана!
+						Скапіявана
 					</div>
 				)}
 			</div>

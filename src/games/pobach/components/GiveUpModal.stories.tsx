@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import GiveUpModal from "./GiveUpModal";
+import GiveUpModal from "@/shared/components/GiveUpModal";
 
 const meta = {
 	title: "Pobach/GiveUpModal",

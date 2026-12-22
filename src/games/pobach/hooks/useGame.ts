@@ -7,14 +7,12 @@ import {
 	fetchHint,
 	fetchTargetWord,
 } from "@/games/pobach/lib/api-client";
-import { triggerConfetti } from "@/games/pobach/lib/confetti";
 import {
 	didDayRollover,
 	insertGuessSorted,
 	isDuplicateGuess,
 	normalizeGuessWord,
 } from "@/games/pobach/lib/game-transitions";
-import { vibrate } from "@/games/pobach/lib/haptics";
 import {
 	cleanupOldHistoryEntries,
 	getCurrentDayIndex,
@@ -24,6 +22,8 @@ import {
 	saveGameState,
 } from "@/games/pobach/lib/storage";
 import type { CurrentGame, Guess } from "@/games/pobach/types";
+import { triggerConfetti } from "@/shared/lib/confetti";
+import { vibrate } from "@/shared/lib/haptics";
 
 export interface GameState {
 	input: string;
@@ -98,9 +98,7 @@ export function useGame(): UseGameReturn {
 			if (isGameOver) {
 				setGameOver(true);
 				setWon(isWon);
-				if (isWon) {
-					triggerConfetti();
-				} else {
+				if (!isWon) {
 					// Fetch target word for "gave up" games
 					fetchTargetWord(currentGame.dayIndex)
 						.then(({ data }) => {
@@ -221,7 +219,7 @@ export function useGame(): UseGameReturn {
 						vibrate("long");
 						setWon(true);
 						setGameOver(true);
-						triggerConfetti();
+						triggerConfetti("pobach");
 						trackWin(newGuesses.length);
 						saveGameResult(
 							data.dayIndex,
@@ -321,7 +319,7 @@ export function useGame(): UseGameReturn {
 				vibrate("long");
 				setWon(true);
 				setGameOver(true);
-				triggerConfetti();
+				triggerConfetti("pobach");
 				trackWin(newGuesses.length);
 				saveGameResult(data.dayIndex, true, newGuesses.length, 1, newGuesses);
 			}

@@ -82,7 +82,7 @@ function ToggleDemo({
 				style={{
 					padding: "8px 16px",
 					background: "var(--accent)",
-					color: "#fff",
+					color: "var(--color-white)",
 					border: "none",
 					borderRadius: 8,
 					cursor: "pointer",

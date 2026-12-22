@@ -8,7 +8,7 @@ export default async function StatsPage({
 	searchParams: Promise<{ show?: string | string[] }>;
 }) {
 	if ((await searchParams).show !== "true") notFound();
-	return ( 
+	return (
 		<>
 			<Nav />
 			<MiniStats />

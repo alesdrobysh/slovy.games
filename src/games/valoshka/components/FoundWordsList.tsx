@@ -38,7 +38,7 @@ export function FoundWordsList({ words, pangrams }: FoundWordsListProps) {
 							<li key={word} className="flex items-center gap-flow-xs">
 								<Typography
 									variant="body"
-									className={isPangram ? "text-valoshka" : ""}
+									tone={isPangram ? "accent" : undefined}
 								>
 									<DictionaryLink word={word} source="valoshka_found_words" />
 								</Typography>

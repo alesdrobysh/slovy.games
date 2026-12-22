@@ -1,6 +1,6 @@
 import { MAX_HINTS } from "@/games/sakretna/lib/constants";
+import Confirmation from "@/shared/components/GiveUpModal";
 import { Button } from "@/shared/components/ui/Button";
-import { Modal } from "@/shared/components/ui/Modal";
 import { Typography } from "@/shared/components/ui/Typography";
 
 interface GiveUpModalProps {
@@ -21,7 +21,13 @@ export function GiveUpModal({
 	guessCount,
 }: GiveUpModalProps) {
 	return (
-		<Modal isOpen={isOpen} onClose={onClose} title="Патрэбна дапамога?">
+		<Confirmation
+			confirmLabel="Усё роўна здацца"
+			onConfirm={onConfirm}
+			isOpen={isOpen}
+			onClose={onClose}
+			title="Патрэбна дапамога?"
+		>
 			<div className="flex flex-col gap-flow-md">
 				<div className="text-ink-muted">
 					<Typography variant="body">
@@ -55,15 +61,7 @@ export function GiveUpModal({
 							: "Націсніце знойдзенае слова ў гісторыі, каб вярнуцца да яго кантэксту."}
 					</p>
 				</div>
-				<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-flow-sm">
-					<Button variant="solid" color="primary" onClick={onClose}>
-						Працягнуць гульню
-					</Button>
-					<Button variant="ghost" color="danger" onClick={onConfirm}>
-						Усё роўна здацца
-					</Button>
-				</div>
 			</div>
-		</Modal>
+		</Confirmation>
 	);
 }

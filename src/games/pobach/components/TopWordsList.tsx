@@ -100,20 +100,12 @@ export default function TopWordsList({ dayIndex }: TopWordsListProps) {
 							<thead>
 								<tr className="text-left border-b border-rule">
 									<th className="pb-flow-sm font-normal w-24">
-										<Typography
-											variant="overline"
-											as="span"
-											style={{ color: "var(--fg-2)" }}
-										>
+										<Typography variant="overline" as="span" tone="muted">
 											Месца
 										</Typography>
 									</th>
 									<th className="pb-flow-sm font-normal">
-										<Typography
-											variant="overline"
-											as="span"
-											style={{ color: "var(--fg-2)" }}
-										>
+										<Typography variant="overline" as="span" tone="muted">
 											Слова
 										</Typography>
 									</th>
@@ -132,10 +124,8 @@ export default function TopWordsList({ dayIndex }: TopWordsListProps) {
 											<Typography
 												variant="overline"
 												as="span"
-												style={{
-													color: "var(--fg-2)",
-													fontVariantNumeric: "tabular-nums",
-												}}
+												tone="muted"
+												tabular
 											>
 												#{word.rank}
 											</Typography>

@@ -68,12 +68,7 @@ export function GameCard({
 			: game.id === "sakretna"
 				? "bg-sakretna"
 				: "bg-valoshka";
-	const accentText =
-		game.id === "pobach"
-			? "text-pobach"
-			: game.id === "sakretna"
-				? "text-sakretna"
-				: "text-valoshka";
+
 	const accentRing =
 		accentBg === "bg-valoshka"
 			? "shadow-valoshka/30"
@@ -117,48 +112,42 @@ export function GameCard({
 					<div className="flex-1 min-w-0 pb-inset-lg">
 						<div className="flex items-center gap-flow-lg mb-flow-lg">
 							<span className={`w-8 h-0.5 ${accentBg}`} />
-							<Typography variant="overline" as="span" className={accentText}>
+							<Typography variant="overline" as="span" tone={gameKey}>
 								{game.name}
 							</Typography>
 							{game.id === "sakretna" && (
-								<span className="rounded-lg border border-[#a16207] bg-[#facc15] px-inset-sm py-1 text-xs font-extrabold tracking-[0.08em] text-[#1c1915]">
+								<span className="rounded-lg border border-highlight-rule bg-highlight px-inset-sm py-1 text-xs font-extrabold tracking-[0.08em] text-highlight-ink">
 									новае
 								</span>
 							)}
 						</div>
 
 						<div className="flex flex-col gap-inset-lg">
-							<Typography
-								variant="title"
-								as="h2"
-								className="text-ink group-hover:text-ink transition-colors"
-							>
+							<Typography variant="title" as="h2" tone="ink">
 								{game.nameBel}
 							</Typography>
 
-							<Typography
-								variant="caption"
-								as="p"
-								dropCap
-								game={gameKey}
-								className="text-ink-muted max-w-[45ch] overflow-hidden"
-							>
-								{game.description}
-							</Typography>
+							<div className="max-w-[45ch] overflow-hidden">
+								<Typography
+									variant="caption"
+									as="p"
+									dropCap
+									game={gameKey}
+									tone="muted"
+								>
+									{game.description}
+								</Typography>
+							</div>
 						</div>
 					</div>
 
 					<div className="pt-inset-lg">
 						<div className="mb-inset-xl flex items-center justify-between">
 							<div className="flex flex-col gap-flow-sm">
-								<Typography
-									variant="overline"
-									as="span"
-									className="text-ink-soft"
-								>
+								<Typography variant="overline" as="span" tone="soft">
 									{isCompleted ? "Вынік" : "Статус"}
 								</Typography>
-								<Typography variant="body" as="span" className="text-ink">
+								<Typography variant="body" as="span" tone="ink">
 									{progressText}
 								</Typography>
 							</div>

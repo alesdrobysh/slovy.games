@@ -130,10 +130,7 @@ export function YesterdayModal({
 										if (fs === "confirming") {
 											return (
 												<>
-													<Typography
-														variant="label"
-														className="text-ink-muted"
-													>
+													<Typography variant="label" tone="muted">
 														адправіць?
 													</Typography>
 													<Button

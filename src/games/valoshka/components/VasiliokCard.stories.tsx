@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, waitFor } from "storybook/test";
 import { getMskDateString } from "@/shared/lib/timezone";
 import { VasiliokCard } from "./VasiliokCard";
 
@@ -27,7 +28,7 @@ type Story = StoryObj<typeof VasiliokCard>;
 const wrap = (children: React.ReactNode) => (
 	<div
 		className="theme-valoshka"
-		style={{ padding: 32, background: "var(--bg)", maxWidth: 480 }}
+		style={{ background: "var(--bg)", maxWidth: 480 }}
 	>
 		{children}
 	</div>
@@ -38,6 +39,15 @@ export const Playground: Story = {
 };
 
 export const NewDayAvailable: Story = {
+	globals: { theme: "dark", viewport: { value: "mobile360" } },
+	play: async ({ canvas }) => {
+		const next = canvas.getByRole("button", {
+			name: "Даступна новая галаваломка",
+		});
+		await waitFor(() => expect(next).toBeVisible());
+		const card = canvas.getByTestId("finish-card");
+		await expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
+	},
 	args: { date: "2000-01-01" },
 	render: (args) => wrap(<VasiliokCard {...args} />),
 };

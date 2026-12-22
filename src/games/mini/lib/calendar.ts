@@ -5,7 +5,5 @@ export function puzzleNumber(date: string) {
 	return Math.max(0, dayIndexForDate(START, date));
 }
 export function puzzleDate(number: number) {
-	return dateForDayIndex(START, number)
-		.toISOString()
-		.slice(0, 10);
+	return dateForDayIndex(START, number).toISOString().slice(0, 10);
 }

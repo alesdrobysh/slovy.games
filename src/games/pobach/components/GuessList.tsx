@@ -22,7 +22,7 @@ export default function GuessList({ guesses, lastGuess }: GuessListProps) {
 					aria-label={`Колькасць спроб: ${guesses.length}`}
 					className="ml-auto"
 				>
-					<Typography variant="overline" as="span" className="text-pobach">
+					<Typography variant="overline" as="span" tone="accent">
 						{guesses.length} {pluralize(guesses.length, "спроба")}
 					</Typography>
 				</output>

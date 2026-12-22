@@ -18,7 +18,8 @@ export function loadGameplaySettings(): GameplaySettings {
 		) as Partial<GameplaySettings>;
 		return {
 			autoScroll: stored.autoScroll ?? DEFAULT_GAMEPLAY_SETTINGS.autoScroll,
-			letterCounts: stored.letterCounts ?? DEFAULT_GAMEPLAY_SETTINGS.letterCounts,
+			letterCounts:
+				stored.letterCounts ?? DEFAULT_GAMEPLAY_SETTINGS.letterCounts,
 		};
 	} catch {
 		return DEFAULT_GAMEPLAY_SETTINGS;

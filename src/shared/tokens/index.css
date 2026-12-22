@@ -119,6 +119,9 @@
    ================================================================ */
 
 @theme inline {
+	--color-highlight: #facc15;
+	--color-highlight-rule: #a16207;
+	--color-highlight-ink: #1c1915;
 	--color-paper: var(--bg);
 	--color-card: var(--surface);
 	--color-secondary: var(--surface-warm);

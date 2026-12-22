@@ -13,6 +13,13 @@ const ARTICLE: Article = {
 const meta = {
 	title: "Sakretna/FinishCard",
 	component: FinishCard,
+	decorators: [
+		(Story) => (
+			<div className="theme-sakretna bg-paper">
+				<Story />
+			</div>
+		),
+	],
 	parameters: { layout: "padded" },
 } satisfies Meta<typeof FinishCard>;
 

@@ -16,7 +16,7 @@ export function NextGameCountdown({
 	const countdown = useCountdown();
 
 	return (
-		<div style={{ marginTop: "var(--space-flow-lg)" }}>
+		<div>
 			{isNewDayAvailable ? (
 				<Button
 					variant="outline"
@@ -26,18 +26,11 @@ export function NextGameCountdown({
 					{newGameLabel}
 				</Button>
 			) : (
-				<div
-					className="flex items-center"
-					style={{ gap: "var(--space-flow-sm)" }}
-				>
+				<div className="flex flex-wrap items-center gap-flow-sm">
 					<Typography variant="caption" as="span">
 						Наступная гульня праз
 					</Typography>
-					<Typography
-						variant="caption"
-						as="span"
-						style={{ fontVariantNumeric: "tabular-nums" }}
-					>
+					<Typography variant="caption" as="span" tabular>
 						{countdown}
 					</Typography>
 				</div>

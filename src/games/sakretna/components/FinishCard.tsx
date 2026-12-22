@@ -1,10 +1,11 @@
 "use client";
 
-import { CheckCircle2, Frown, Share2 } from "lucide-react";
-import { Button } from "@/shared/components/ui/Button";
+import { CheckCircle2, Frown } from "lucide-react";
+import { FinishCard as ResultCard } from "@/shared/components/FinishCard";
+import { ShareButton } from "@/shared/components/ShareButton";
 import { Typography } from "@/shared/components/ui/Typography";
 import { SAKRETNA_EPOCH_DATE } from "@/shared/config";
-import { useShare } from "@/shared/hooks/useShare";
+
 import { formatFullDateBel } from "@/shared/lib/formatDate";
 import { dayIndexForDate } from "@/shared/lib/timezone";
 import { formatAttempts } from "../lib/formatAttempts";
@@ -50,25 +51,17 @@ export function buildShareText(
 
 export function FinishCard({ mode, article, progress }: FinishCardProps) {
 	const shareText = buildShareText(mode, article, progress);
-	const { share, isSharing, shareFeedback } = useShare(shareText, {
-		game: "sakretna",
-		context: "finish",
-	});
-
 	const Icon = mode === "win" ? CheckCircle2 : Frown;
 	const accent = mode === "win" ? "text-sakretna" : "text-ink-muted";
-	const title = mode === "win" ? "Так, гэта была правільная назва!" : "Адказ";
+	const title = mode === "win" ? "Так, гэта была правільная назва" : "Адказ";
 
 	return (
-		<section className="bg-card ring-1 ring-rule rounded-2xl p-inset-lg flex flex-col gap-flow-md">
-			<div className="flex items-center gap-flow-sm">
-				<Icon className={accent} size={28} aria-hidden="true" />
-				<div className={accent}>
-					<Typography variant="heading" as="h2">
-						{title}
-					</Typography>
-				</div>
-			</div>
+		<ResultCard
+			game="sakretna"
+			won={mode === "win"}
+			title={title}
+			icon={<Icon className={accent} size={28} aria-hidden="true" />}
+		>
 			<div>
 				<div className="text-ink-muted mb-flow-xs">
 					<Typography variant="overline" as="p">
@@ -96,34 +89,7 @@ export function FinishCard({ mode, article, progress }: FinishCardProps) {
 					</span>
 				)}
 			</div>
-			<div className="flex flex-wrap items-center gap-flow-sm pt-flow-sm">
-				<Button
-					variant="solid"
-					color="primary"
-					size="md"
-					startIcon={<Share2 size={16} />}
-					onClick={() => share()}
-					disabled={isSharing}
-				>
-					Падзяліцца
-				</Button>
-			</div>
-			{shareFeedback && (
-				<p
-					className={
-						shareFeedback === "failed"
-							? "text-(--color-destructive) text-sm"
-							: "text-sakretna text-sm"
-					}
-					role="status"
-				>
-					{shareFeedback === "shared"
-						? "Адпраўлена"
-						: shareFeedback === "copied"
-							? "Скапіявана ў буфер абмену"
-							: "Не атрымалася падзяліцца. Паспрабуйце яшчэ раз."}
-				</p>
-			)}
-		</section>
+			<ShareButton game="sakretna" text={shareText} />
+		</ResultCard>
 	);
 }

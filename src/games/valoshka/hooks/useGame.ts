@@ -8,8 +8,6 @@ import {
 	trackValoshkaVasiliokReached,
 	trackValoshkaWordFound,
 } from "@/games/valoshka/lib/analytics";
-import { triggerConfetti } from "@/games/valoshka/lib/confetti";
-import { vibrate } from "@/games/valoshka/lib/haptics";
 import { createInitialState, gameReducer } from "@/games/valoshka/lib/reducer";
 import { getRankIndex, RANKS } from "@/games/valoshka/lib/scoring";
 import {
@@ -18,6 +16,8 @@ import {
 	updateStatsForDate,
 } from "@/games/valoshka/lib/storage";
 import type { GameState, Puzzle } from "@/games/valoshka/types";
+import { triggerConfetti } from "@/shared/lib/confetti";
+import { vibrate } from "@/shared/lib/haptics";
 
 export interface UseGameState extends GameState {
 	wordsOpen: boolean;
@@ -141,8 +141,8 @@ export function useGame(puzzle: Puzzle): UseGameReturn {
 				gameState.score,
 				puzzle.date
 			);
+			triggerConfetti("valoshka");
 		}
-		triggerConfetti();
 	}, [
 		gameState.vasiliokReached,
 		gameState.foundWords.length,

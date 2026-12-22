@@ -14,10 +14,10 @@ jest.mock("@/games/valoshka/lib/analytics", () => ({
 	trackValoshkaVasiliokReached: jest.fn(),
 	trackValoshkaWordFound: jest.fn(),
 }));
-jest.mock("@/games/valoshka/lib/confetti", () => ({
+jest.mock("@/shared/lib/confetti", () => ({
 	triggerConfetti: jest.fn(),
 }));
-jest.mock("@/games/valoshka/lib/haptics", () => ({
+jest.mock("@/shared/lib/haptics", () => ({
 	vibrate: jest.fn(),
 }));
 

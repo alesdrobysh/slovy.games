@@ -16,11 +16,13 @@ export default function NotFound() {
 					</Typography>
 				</Link>
 
-				<Typography variant="title" as="h1" className="mb-inset-xl">
-					Старонка не знойдзена
-				</Typography>
+				<div className="mb-inset-xl">
+					<Typography variant="title" as="h1">
+						Старонка не знойдзена
+					</Typography>
+				</div>
 
-				<Typography variant="body" className="text-ink-soft">
+				<Typography variant="body" tone="soft">
 					Такая старонка не існуе. Магчыма, вы перайшлі па няправільнай
 					спасылцы.
 				</Typography>

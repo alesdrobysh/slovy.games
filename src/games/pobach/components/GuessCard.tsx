@@ -24,33 +24,28 @@ export default function GuessCard({
 		>
 			<div className="flex items-center justify-between gap-flow-md min-w-0">
 				<div className="flex items-center gap-flow-sm min-w-0">
-					<Typography
-						variant="body"
-						as="span"
-						className="text-ink font-bold truncate"
-					>
-						<DictionaryLink word={guess.word} source="pobach_guess_card" />
-					</Typography>
+					<span className="truncate">
+						<Typography variant="body" as="span" tone="ink">
+							<strong>
+								<DictionaryLink word={guess.word} source="pobach_guess_card" />
+							</strong>
+						</Typography>
+					</span>
 
 					{guess.isHint && (
-						<Typography
-							variant="caption"
-							as="span"
-							className="text-ink-soft shrink-0"
-						>
-							(падказка)
-						</Typography>
+						<span className="shrink-0">
+							<Typography variant="caption" as="span" tone="soft">
+								(падказка)
+							</Typography>
+						</span>
 					)}
 				</div>
 
-				<Typography
-					variant="overline"
-					as="span"
-					className="shrink-0 tabular-nums normal-case tracking-normal"
-					style={{ color: rankColor }}
-				>
-					#{guess.rank}
-				</Typography>
+				<span className="shrink-0" style={{ color: rankColor }}>
+					<Typography variant="label" as="span" tabular>
+						#{guess.rank}
+					</Typography>
+				</span>
 			</div>
 
 			<div className="h-1.5 rounded-full bg-ink/5 overflow-hidden">

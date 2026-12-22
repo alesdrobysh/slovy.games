@@ -1,11 +1,10 @@
 "use client";
 
-import { Flame, Sparkles } from "lucide-react";
+import { Flame } from "lucide-react";
 import Link from "next/link";
 import { getCurrentDayIndex, getStats } from "@/games/pobach/lib/storage";
 import type { Guess } from "@/games/pobach/types";
-import { NextGameCountdown } from "@/shared/components/NextGameCountdown";
-import { TryOtherGamesLink } from "@/shared/components/TryOtherGamesLink";
+import { FinishCard as ResultCard } from "@/shared/components/FinishCard";
 import { Button } from "@/shared/components/ui/Button";
 import { Typography } from "@/shared/components/ui/Typography";
 import { useDictReady } from "@/shared/hooks/useDictReady";
@@ -39,53 +38,25 @@ export default function FinishCard({
 	const isWin = mode === "win";
 
 	return (
-		<div
-			data-testid="finish-card"
-			className={`rounded-2xl p-inset-xl sm:p-inset-2xl ring-1 my-6 animate-fade-in-up ${
-				isWin ? "bg-pobach-soft ring-pobach/30" : "bg-card ring-rule"
-			}`}
+		<ResultCard
+			game="pobach"
+			won={isWin}
+			title={isWin ? "Адгадана" : targetWord}
+			countdown={{ isNewDayAvailable, newGameLabel: "Даступна новае слова" }}
+			footer={
+				<div className="-mx-inset-md">
+					<TopWordsList dayIndex={dayIndex} />
+				</div>
+			}
 		>
-			{isWin ? (
-				<Typography
-					variant="title"
-					as="h2"
-					style={{
-						marginBottom: "var(--space-flow-lg)",
-						display: "flex",
-						alignItems: "center",
-						gap: "var(--space-flow-sm)",
-					}}
-				>
-					Адгадана <Sparkles size={28} style={{ color: "var(--pobach)" }} />
-				</Typography>
-			) : (
-				targetWord && (
-					<Typography
-						variant="title"
-						as="h2"
-						style={{
-							color: "var(--pobach)",
-							marginBottom: "var(--space-flow-lg)",
-						}}
-					>
-						{targetWord}
-					</Typography>
-				)
-			)}
-
-			<Typography
-				variant="body"
-				style={{ marginBottom: "var(--space-flow-sm)" }}
-			>
+			<Typography variant="body">
 				{isWin
 					? `Вы адгадалі слова за ${attempts} ${pluralize(attempts, "спроба", "accusative")}${hintsCount > 0 ? ` з ${hintsCount} ${pluralize(hintsCount, "падказка", "instrumental")}` : ""}. Заўтра будзе новае слова.`
 					: `Дзякуй за гульню.${hintsCount > 0 ? ` Выкарыстана ${hintsCount} ${pluralize(hintsCount, "падказка")}.` : ""} Заўтра будзе новае слова.`}
 			</Typography>
 
 			{isWin && (
-				<div style={{ marginBottom: "var(--space-flow-lg)" }}>
-					<ShareButton dayIndex={dayIndex} guesses={guesses} won={isWin} />
-				</div>
+				<ShareButton dayIndex={dayIndex} guesses={guesses} won={isWin} />
 			)}
 
 			{isWin && streak > 0 && (
@@ -94,25 +65,6 @@ export default function FinishCard({
 					{streak} {pluralize(streak, "перамога")} запар
 				</Button>
 			)}
-
-			<NextGameCountdown
-				isNewDayAvailable={isNewDayAvailable}
-				newGameLabel="Даступна новае слова!"
-			/>
-
-			<div className="mt-inset-lg">
-				<TryOtherGamesLink className="text-pobach" fromGame="pobach" />
-			</div>
-
-			<div
-				style={{
-					marginTop: "var(--space-inset-md)",
-					marginLeft: "calc(var(--space-inset-md) * -1)",
-					marginRight: "calc(var(--space-inset-md) * -1)",
-				}}
-			>
-				<TopWordsList dayIndex={dayIndex} />
-			</div>
-		</div>
+		</ResultCard>
 	);
 }

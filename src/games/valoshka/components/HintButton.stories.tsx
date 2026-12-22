@@ -18,7 +18,7 @@ const label = (text: string) => (
 			fontWeight: 700,
 			textTransform: "uppercase" as const,
 			letterSpacing: "0.1em",
-			color: "var(--muted, #999)",
+			color: "var(--muted)",
 			fontFamily: "monospace",
 		}}
 	>

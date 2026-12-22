@@ -17,3 +17,6 @@ export const GAME_EPOCHS = {
 } as const;
 
 export type GameId = keyof typeof GAME_EPOCHS;
+
+// Initial browser chrome before ThemeProvider reads --bg.
+export const THEME_COLOR = "#f8f7f4";

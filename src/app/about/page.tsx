@@ -21,9 +21,11 @@ export default function AboutPage() {
 					</Typography>
 				</Link>
 
-				<Typography variant="title" as="h1" className="mb-inset-xl">
-					Пра праект
-				</Typography>
+				<div className="mb-inset-xl">
+					<Typography variant="title" as="h1">
+						Пра праект
+					</Typography>
+				</div>
 
 				<div className="space-y-inset-xl">
 					<section className="space-y-flow-md">

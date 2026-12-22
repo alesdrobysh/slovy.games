@@ -37,12 +37,11 @@ export function GamePage({ puzzle }: GamePageProps) {
 						Словы ({state.foundWords.length}/{puzzle.answers.length})
 					</span>
 					{!state.wordsOpen && state.foundWords.length > 0 && (
-						<Typography
-							variant="label"
-							className="flex-1 min-w-0 truncate text-left"
-						>
-							{state.foundWords.slice().reverse().join("  ")}
-						</Typography>
+						<span className="flex-1 min-w-0 truncate text-left">
+							<Typography variant="label">
+								{state.foundWords.slice().reverse().join("  ")}
+							</Typography>
+						</span>
 					)}
 					<ChevronDown
 						className={`ml-auto shrink-0 transition-transform ${state.wordsOpen ? "rotate-180" : ""}`}

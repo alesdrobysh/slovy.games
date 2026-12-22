@@ -6,6 +6,7 @@ import { BannerProvider } from "@/shared/components/BannerContext";
 import CookieBanner from "@/shared/components/CookieBanner";
 import ServiceWorkerRegistration from "@/shared/components/ServiceWorkerRegistration";
 import { SiteWrappedBanner } from "@/shared/components/wrapped/WrappedPromotion";
+import { THEME_COLOR } from "@/shared/config";
 import { ThemeProvider } from "@/shared/hooks/useTheme";
 import { PostHogProvider } from "@/shared/lib/analytics";
 import { isWrappedOpen, wrappedYearFor } from "@/shared/lib/wrapped/window";
@@ -63,7 +64,7 @@ export default async function RootLayout({
 			className={`${wixMadeforText.variable} ${literata.variable}`}
 		>
 			<body className="min-h-screen flex flex-col bg-paper text-ink">
-				<meta name="theme-color" content="#f8f7f4" />
+				<meta name="theme-color" content={THEME_COLOR} />
 				<script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
 				<ThemeProvider>
 					<PostHogProvider>

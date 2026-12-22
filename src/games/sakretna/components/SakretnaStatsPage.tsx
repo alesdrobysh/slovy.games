@@ -199,7 +199,7 @@ export function SakretnaStatsPage() {
 						aria-live="polite"
 						className="absolute -top-10 left-1/2 -translate-x-1/2 px-inset-sm py-flow-sm rounded-lg bg-ink text-paper text-xs font-medium whitespace-nowrap shadow-lg"
 					>
-						Скапіравана
+						Скапіявана
 					</div>
 				)}
 			</div>

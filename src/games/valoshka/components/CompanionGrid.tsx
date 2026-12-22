@@ -89,7 +89,7 @@ export function CompanionGrid({
 
 				{prefixes.length > 0 && (
 					<div>
-						<Typography variant="overline" as="span" className="text-(--muted)">
+						<Typography variant="overline" as="span" tone="muted">
 							Дзвюхлітарныя пачаткі
 						</Typography>
 						<div className="flex flex-wrap gap-x-2 gap-y-0.5 mt-flow-2xs">

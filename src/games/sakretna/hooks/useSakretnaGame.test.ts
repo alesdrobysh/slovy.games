@@ -6,15 +6,15 @@ import type { PickedArticle, SavedProgress } from "../types";
 
 jest.mock("belmorph", () => belmorphMock, { virtual: true });
 jest.mock("posthog-js", () => ({ __loaded: true, capture: jest.fn() }));
-jest.mock("@/games/sakretna/lib/confetti", () => ({
+jest.mock("@/shared/lib/confetti", () => ({
 	triggerConfetti: jest.fn(),
 }));
-jest.mock("@/games/sakretna/lib/haptics", () => ({
+jest.mock("@/shared/lib/haptics", () => ({
 	vibrate: jest.fn(),
 }));
 
-import { triggerConfetti } from "@/games/sakretna/lib/confetti";
-import { vibrate } from "@/games/sakretna/lib/haptics";
+import { triggerConfetti } from "@/shared/lib/confetti";
+import { vibrate } from "@/shared/lib/haptics";
 
 import {
 	DEFAULT_STATS,
@@ -86,12 +86,12 @@ it("vibrates briefly on each wrong guess", async () => {
 	expect(vibrate).toHaveBeenCalledWith("short");
 });
 
-it("replays confetti without haptics for a win restored from storage", async () => {
+it("skips confetti and haptics for a win restored from storage", async () => {
 	saveProgress({ ...progress(["арфаграфія", "беларуска", "мова"]), won: true });
 	const { result } = renderHook(() => useSakretnaGame(picked));
 	await waitFor(() => expect(result.current.ready).toBe(true));
 	expect(result.current.state.won).toBe(true);
-	expect(triggerConfetti).toHaveBeenCalledTimes(1);
+	expect(triggerConfetti).not.toHaveBeenCalled();
 	expect(vibrate).not.toHaveBeenCalled();
 	expect(posthog.capture).not.toHaveBeenCalled();
 });

@@ -5,11 +5,11 @@ import type { ValidationError } from "@/games/valoshka/types";
 import { Typography } from "@/shared/components/ui/Typography";
 
 const SUCCESS_MESSAGES = [
-	"Добра!",
-	"Выдатна!",
-	"Цудоўна!",
-	"Класна!",
-	"Так трымаць!",
+	"Добра",
+	"Выдатна",
+	"Цудоўна",
+	"Класна",
+	"Так трымаць",
 ];
 
 interface InputDisplayProps {
@@ -50,7 +50,7 @@ export function InputDisplay({
 						key={`suc-${successKey}`}
 						className="petal-rise rounded-full px-inset-sm py-flow-xs text-sm font-semibold font-sans bg-valoshka text-white z-30"
 					>
-						{lastFoundIsPangram ? "Панграма! 🤍" : successMsg}
+						{lastFoundIsPangram ? "Панграма" : successMsg}
 					</span>
 				) : null}
 			</div>
@@ -80,7 +80,7 @@ export function InputDisplay({
 								<Typography
 									key={`letter-${i}-${ch}`}
 									variant="gameInput"
-									className={isCenter ? "text-valoshka" : "text-ink"}
+									tone={isCenter ? "accent" : "ink"}
 								>
 									{ch.toUpperCase()}
 								</Typography>

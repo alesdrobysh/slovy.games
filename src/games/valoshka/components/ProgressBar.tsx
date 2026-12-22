@@ -53,7 +53,7 @@ export function ProgressBar({
 							color={showToast ? "primary" : "neutral"}
 							onClick={share}
 						>
-							{showToast ? "Скапіравана!" : "Падзяліцца"}
+							{showToast ? "Скапіявана" : "Падзяліцца"}
 						</Button>
 					</div>
 					<span className="text-sm font-semibold tabular-nums text-ink-muted font-sans">

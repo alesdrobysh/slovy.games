@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, waitFor } from "storybook/test";
 import { getCurrentDayIndex } from "@/games/pobach/lib/storage";
 import type { Guess } from "@/games/pobach/types";
 import FinishCard from "./FinishCard";
@@ -26,7 +27,7 @@ type Story = StoryObj<typeof FinishCard>;
 const wrap = (children: React.ReactNode) => (
 	<div
 		className="theme-pobach"
-		style={{ padding: 32, background: "var(--bg)", maxWidth: 480 }}
+		style={{ background: "var(--bg)", maxWidth: 480 }}
 	>
 		{children}
 	</div>
@@ -130,6 +131,13 @@ export const Lose: Story = {
 };
 
 export const NewDayAvailable: Story = {
+	globals: { theme: "dark", viewport: { value: "mobile360" } },
+	play: async ({ canvas }) => {
+		const next = canvas.getByRole("button", { name: "Даступна новае слова" });
+		await waitFor(() => expect(next).toBeVisible());
+		const card = canvas.getByTestId("finish-card");
+		await expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
+	},
 	decorators: [
 		(Story) => {
 			seedStorage(2);

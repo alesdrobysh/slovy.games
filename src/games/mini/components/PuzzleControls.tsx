@@ -9,7 +9,7 @@ export function Completion() {
 			role="status"
 			className="flex items-center justify-between py-inset-sm font-bold text-sakretna"
 		>
-			Разгадана!
+			Разгадана
 			<span className="text-sm">Новая крыжаванка заўтра</span>
 		</div>
 	);

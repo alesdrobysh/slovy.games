@@ -30,12 +30,12 @@ export function HintPickPanel({
 			className="flex flex-col gap-flow-sm rounded-lg bg-sakretna-soft ring-1 ring-sakretna/35 p-inset-sm"
 		>
 			<div className="flex flex-col gap-flow-xs">
-				<Typography variant="smallSerif" as="p" className="text-ink">
+				<Typography variant="smallSerif" as="p" tone="ink">
 					{pending
 						? `Адкрыць слова з ${pending.length} літар?`
 						: "Абярыце схаваны прастакутнік"}
 				</Typography>
-				<Typography variant="label" as="p" className="text-ink-muted">
+				<Typography variant="label" as="p" tone="muted">
 					{pending
 						? `Усе формы слова адкрыюцца ў артыкуле. Пасля гэтага застанецца падказак: ${hintsAfter}.`
 						: "Адкрыецца слова ва ўсіх формах. Словы назвы і іх пераклады адкрыць нельга."}

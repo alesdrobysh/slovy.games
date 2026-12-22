@@ -48,7 +48,7 @@ export function Result({ day, run }: { day: number; run: Run }) {
 				<p className="font-display text-3xl font-bold text-mini">{time}</p>
 				<p className="text-sm">
 					{mode}
-					{stats.record && " · Асабісты рэкорд!"}
+					{stats.record && " · Асабісты рэкорд"}
 				</p>
 			</div>
 			<dl className="grid grid-cols-4 text-sm">

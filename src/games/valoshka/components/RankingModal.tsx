@@ -63,11 +63,7 @@ export function RankingModal({
 										{score}
 									</span>
 									<div>
-										<Typography
-											variant="smallSerif"
-											as="div"
-											className="text-valoshka"
-										>
+										<Typography variant="smallSerif" as="div" tone="accent">
 											{r.name}
 										</Typography>
 										{nextRank && (
@@ -77,7 +73,7 @@ export function RankingModal({
 										)}
 									</div>
 								</div>
-								<Typography variant="smallSerif" className="text-valoshka">
+								<Typography variant="smallSerif" tone="accent">
 									{score}
 								</Typography>
 							</div>
@@ -93,11 +89,11 @@ export function RankingModal({
 								<span
 									className={`size-2 rounded-full shrink-0 ${isPast ? "bg-valoshka" : "bg-rule"}`}
 								/>
-								<Typography variant="body" as="span" className="text-ink">
+								<Typography variant="body" as="span" tone="ink">
 									{r.name}
 								</Typography>
 							</div>
-							<Typography variant="body" as="span" className="text-ink-muted">
+							<Typography variant="body" as="span" tone="muted">
 								{pts}
 							</Typography>
 						</div>

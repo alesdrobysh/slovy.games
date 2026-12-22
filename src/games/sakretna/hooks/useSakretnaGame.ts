@@ -2,8 +2,6 @@
 
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { trackSakretnaTransition } from "@/games/sakretna/lib/analytics";
-import { triggerConfetti } from "@/games/sakretna/lib/confetti";
-import { vibrate } from "@/games/sakretna/lib/haptics";
 import { lemmaReady } from "@/games/sakretna/lib/lemmatize";
 import {
 	createInitialState,
@@ -21,6 +19,8 @@ import {
 	collectLemmaGroups,
 	collectLemmas,
 } from "@/games/sakretna/lib/tokenize";
+import { triggerConfetti } from "@/shared/lib/confetti";
+import { vibrate } from "@/shared/lib/haptics";
 import type { ArticleToken, GameState, PickedArticle } from "../types";
 
 export interface UseSakretnaGameReturn {
@@ -111,15 +111,15 @@ export function useSakretnaGame(picked: PickedArticle): UseSakretnaGameReturn {
 		}
 	}, [state, date, article.id, ready]);
 
-	// Confetti on every win, haptics only for a win from a guess
+	// Celebrate only a new win, never a restored session.
 	const guessSubmittedRef = useRef(false);
 	useEffect(() => {
 		if (!state.won) return;
 		if (guessSubmittedRef.current) {
 			guessSubmittedRef.current = false;
 			vibrate("long");
+			triggerConfetti("sakretna");
 		}
-		triggerConfetti();
 	}, [state.won]);
 
 	// errorKey grows with each rejected guess, so back-to-back misses vibrate

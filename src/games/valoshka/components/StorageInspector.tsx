@@ -70,10 +70,10 @@ export function StorageInspector({ open, onClose }: Props) {
 		>
 			<div
 				style={{
-					background: "#1a1a1a",
-					color: "#e0e0e0",
+					background: "var(--surface)",
+					color: "var(--fg)",
 					borderRadius: "10px",
-					border: "1px solid #444",
+					border: "1px solid var(--border-strong)",
 					width: "min(480px, calc(100vw - 2rem))",
 					maxHeight: "60vh",
 					display: "flex",
@@ -91,11 +91,13 @@ export function StorageInspector({ open, onClose }: Props) {
 						alignItems: "center",
 						justifyContent: "space-between",
 						padding: "10px 14px",
-						borderBottom: "1px solid #333",
+						borderBottom: "1px solid var(--border)",
 						flexShrink: 0,
 					}}
 				>
-					<span style={{ fontWeight: 700, color: "#fff", fontSize: "13px" }}>
+					<span
+						style={{ fontWeight: 700, color: "var(--fg)", fontSize: "13px" }}
+					>
 						Storage Inspector
 					</span>
 					<div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
@@ -103,9 +105,9 @@ export function StorageInspector({ open, onClose }: Props) {
 							type="button"
 							onClick={refresh}
 							style={{
-								background: "#333",
+								background: "var(--border)",
 								border: "none",
-								color: "#ccc",
+								color: "var(--fg-2)",
 								borderRadius: "4px",
 								padding: "3px 8px",
 								cursor: "pointer",
@@ -118,9 +120,9 @@ export function StorageInspector({ open, onClose }: Props) {
 							type="button"
 							onClick={copyAll}
 							style={{
-								background: "#1a3a1a",
+								background: "var(--accent-dim)",
 								border: "none",
-								color: "#7ec87e",
+								color: "var(--accent)",
 								borderRadius: "4px",
 								padding: "3px 8px",
 								cursor: "pointer",
@@ -135,7 +137,7 @@ export function StorageInspector({ open, onClose }: Props) {
 							style={{
 								background: "transparent",
 								border: "none",
-								color: "#888",
+								color: "var(--fg-2)",
 								cursor: "pointer",
 								fontSize: "18px",
 								lineHeight: 1,
@@ -150,13 +152,15 @@ export function StorageInspector({ open, onClose }: Props) {
 				{/* Entries */}
 				<div style={{ overflowY: "auto", flex: 1, padding: "10px 14px" }}>
 					{entries.length === 0 ? (
-						<span style={{ color: "#666" }}>No game data in localStorage</span>
+						<span style={{ color: "var(--fg-2)" }}>
+							No game data in localStorage
+						</span>
 					) : (
 						entries.map(({ key, value }) => (
 							<div key={key} style={{ marginBottom: "14px" }}>
 								<div
 									style={{
-										color: "#7ec8e3",
+										color: "var(--accent)",
 										marginBottom: "4px",
 										fontWeight: 600,
 									}}
@@ -166,11 +170,11 @@ export function StorageInspector({ open, onClose }: Props) {
 								<pre
 									style={{
 										margin: 0,
-										background: "#111",
+										background: "var(--bg)",
 										padding: "8px",
 										borderRadius: "6px",
 										overflowX: "auto",
-										color: "#b8e0b8",
+										color: "var(--fg)",
 										fontSize: "11px",
 										lineHeight: 1.5,
 									}}

@@ -243,6 +243,16 @@ const VARIANTS: Record<TypographyVariant, VariantConfig> = {
 	},
 };
 
+const tones = {
+	ink: "text-ink",
+	muted: "text-ink-muted",
+	soft: "text-ink-soft",
+	pobach: "text-pobach",
+	valoshka: "text-valoshka",
+	sakretna: "text-sakretna",
+	accent: "text-(--accent)",
+};
+
 export interface TypographyProps {
 	variant: TypographyVariant;
 	as?: ElementType;
@@ -250,8 +260,13 @@ export interface TypographyProps {
 	dropCap?: boolean;
 	game?: "pobach" | "valoshka" | "sakretna";
 	oldstyleNums?: boolean;
-	className?: string;
-	style?: CSSProperties;
+	tone?: keyof typeof tones;
+	tabular?: boolean;
+	align?: "center" | "left";
+	spaced?: boolean;
+	noMargin?: boolean;
+	className?: never;
+	style?: never;
 	[key: string]: unknown;
 }
 
@@ -262,8 +277,11 @@ export function Typography({
 	dropCap = false,
 	game,
 	oldstyleNums = false,
-	className,
-	style,
+	tone,
+	tabular,
+	align,
+	spaced,
+	noMargin,
 	...rest
 }: TypographyProps) {
 	const config = VARIANTS[variant];
@@ -271,12 +289,19 @@ export function Typography({
 
 	const combinedStyle: CSSProperties = {
 		...config.style,
+		...(noMargin && { margin: 0 }),
 		...(oldstyleNums && { fontVariantNumeric: "oldstyle-nums" }),
-		...style,
+		...(tabular && { fontVariantNumeric: "tabular-nums" }),
+		...(align && { textAlign: align }),
+		...(spaced && { letterSpacing: "0.2em" }),
 	};
 
 	const classes =
-		[dropCap && "typo-drop-cap", dropCap && game && `game-${game}`, className]
+		[
+			dropCap && "typo-drop-cap",
+			dropCap && game && `game-${game}`,
+			tone && tones[tone],
+		]
 			.filter(Boolean)
 			.join(" ") || undefined;
 

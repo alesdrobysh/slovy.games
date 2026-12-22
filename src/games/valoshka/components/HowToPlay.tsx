@@ -14,13 +14,15 @@ export function HowToPlay({ onClose, isOpen }: HowToPlayProps) {
 	return (
 		<Modal isOpen={isOpen} onClose={onClose} title="Як гуляць?">
 			<div className="text-ink flex flex-col gap-y-inset-sm">
-				<Typography variant="body" className="mb-flow-lg">
-					Складайце словы з 7 літар на дошцы.{" "}
-					<strong className="text-valoshka">
-						Цэнтральная літара павінна быць у кожным слове
-					</strong>
-					. Мінімум 4 літары.
-				</Typography>
+				<div className="mb-flow-lg">
+					<Typography variant="body">
+						Складайце словы з 7 літар на дошцы.{" "}
+						<strong className="text-valoshka">
+							Цэнтральная літара павінна быць у кожным слове
+						</strong>
+						. Мінімум 4 літары.
+					</Typography>
+				</div>
 
 				<details className="mb-flow-md">
 					<summary className="cursor-pointer text-valoshka font-medium hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-valoshka/50 focus-visible:ring-offset-2 focus-visible:ring-offset-card rounded-sm">

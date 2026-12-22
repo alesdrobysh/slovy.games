@@ -185,18 +185,12 @@ function DropCapCard({ game, title, accent }: DropCapCardProps) {
 			>
 				{game === "pobach" ? "Семантычная" : "Слоўная"}
 			</span>
-			<Typography
-				variant="title"
-				style={{ color: "var(--fg)", display: "block", marginBottom: 16 }}
-			>
-				{title}
-			</Typography>
-			<Typography
-				variant="body"
-				dropCap
-				game={game}
-				style={{ color: "var(--fg-2)" }}
-			>
+			<div className="mb-flow-lg">
+				<Typography variant="title" tone="ink">
+					{title}
+				</Typography>
+			</div>
+			<Typography variant="body" dropCap game={game} tone="muted">
 				{DROP_CAP_BODY}
 			</Typography>
 		</div>
@@ -251,10 +245,7 @@ function OldstyleSpecimen() {
 				>
 					Lining (default)
 				</p>
-				<Typography
-					variant="titleHero"
-					style={{ color: "var(--fg)", fontSize: "56px" }}
-				>
+				<Typography variant="titleHero" tone="ink">
 					1 2 3 4 5 6 7 8 9 0
 				</Typography>
 			</div>
@@ -272,11 +263,7 @@ function OldstyleSpecimen() {
 				>
 					Oldstyle (scores &amp; status)
 				</p>
-				<Typography
-					variant="titleHero"
-					oldstyleNums
-					style={{ color: "var(--fg)", fontSize: "56px" }}
-				>
+				<Typography variant="titleHero" oldstyleNums tone="ink">
 					1 2 3 4 5 6 7 8 9 0
 				</Typography>
 			</div>

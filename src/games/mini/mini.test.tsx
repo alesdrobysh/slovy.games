@@ -156,7 +156,7 @@ test("reveal advances through all entries and completion locks the grid", () => 
 	for (const letter of puzzle.grid) {
 		if (letter !== "#") fireEvent.click(screen.getByText("Адкрыць літару"));
 	}
-	expect(screen.getByRole("status")).toHaveTextContent("Разгадана!");
+	expect(screen.getByRole("status")).toHaveTextContent("Разгадана");
 	expect(screen.queryByText("Адкрыць літару")).toBeNull();
 	fireEvent.keyDown(window, { key: "Backspace" });
 	expect(localStorage.getItem(puzzle.storageKey)).toBe(

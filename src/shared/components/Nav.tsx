@@ -27,7 +27,6 @@ const GAME_ROUTES: Record<
 	{
 		route: string;
 		title: string;
-		accentClass: string;
 		dotClass: string;
 		statsHref: string;
 	}
@@ -35,21 +34,18 @@ const GAME_ROUTES: Record<
 	pobach: {
 		route: "/pobach",
 		title: "Побач",
-		accentClass: "text-pobach",
 		dotClass: "bg-pobach",
 		statsHref: "/pobach/stats",
 	},
 	valoshka: {
 		route: "/valoshka",
 		title: "Валошка",
-		accentClass: "text-valoshka",
 		dotClass: "bg-valoshka",
 		statsHref: "/valoshka/stats",
 	},
 	sakretna: {
 		route: "/sakretna",
 		title: "Сакрэтна",
-		accentClass: "text-sakretna",
 		dotClass: "bg-sakretna",
 		statsHref: "/sakretna/stats",
 	},
@@ -193,7 +189,7 @@ export function Nav({
 						<Typography
 							variant="masthead"
 							aria-current="page"
-							className={game.accentClass}
+							tone={gameKey ?? undefined}
 						>
 							{game.title}
 						</Typography>
@@ -208,7 +204,7 @@ export function Nav({
 					>
 						<div className="min-h-0 overflow-hidden">
 							<div className="pt-flow-sm">
-								<Typography variant="dateline" className="text-ink-muted">
+								<Typography variant="dateline" tone="muted">
 									{todayLabel}
 								</Typography>
 							</div>
@@ -263,13 +259,11 @@ export function Nav({
 					))}
 
 					<div className="my-flow-sm border-t border-rule" />
-					<Typography
-						variant="overline"
-						as="span"
-						className="px-inset-sm text-ink-muted"
-					>
-						Гульні
-					</Typography>
+					<span className="px-inset-sm">
+						<Typography variant="overline" as="span" tone="muted">
+							Гульні
+						</Typography>
+					</span>
 					{GAME_KEYS.map((key) => (
 						<MenuRow
 							key={key}
@@ -286,7 +280,7 @@ export function Nav({
 									{GAME_ROUTES[key].title}
 								</Typography>
 								{key === "sakretna" && (
-									<span className="rounded-lg border border-[#a16207] bg-[#facc15] px-inset-sm py-1 text-xs font-extrabold tracking-[0.08em] text-[#1c1915]">
+									<span className="rounded-lg border border-highlight-rule bg-highlight px-inset-sm py-1 text-xs font-extrabold tracking-[0.08em] text-highlight-ink">
 										новае
 									</span>
 								)}

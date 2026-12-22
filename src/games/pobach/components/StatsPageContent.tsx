@@ -22,31 +22,31 @@ function HistoryItem({ game }: { game: HistoryRecord }) {
 					game.won ? "bg-success" : "bg-destructive"
 				}`}
 			/>
-			<Typography variant="body" as="div" className="flex-1 text-ink">
-				<span className="font-display">#{game.dayIndex + 1}</span> Дзень
-			</Typography>
-			<Typography
-				variant="caption"
-				as="div"
-				className="flex items-center gap-flow-md text-ink-muted"
-			>
-				{game.won ? (
-					<span>
-						<span className="font-display tabular-nums">{game.attempts}</span>{" "}
-						{pluralize(game.attempts, "спроба")}
-					</span>
-				) : (
-					<span>Не адгадана</span>
-				)}
-				{(() => {
-					const hintCount = game.guesses.filter((g) => g.isHint).length;
-					return hintCount > 0 ? (
+			<div className="flex-1">
+				<Typography variant="body" as="div" tone="ink">
+					<span className="font-display">#{game.dayIndex + 1}</span> Дзень
+				</Typography>
+			</div>
+			<Typography variant="caption" as="div" tone="muted">
+				<div className="flex items-center gap-flow-md">
+					{game.won ? (
 						<span>
-							<span className="font-display">{hintCount}</span> падк.
+							<span className="font-display tabular-nums">{game.attempts}</span>{" "}
+							{pluralize(game.attempts, "спроба")}
 						</span>
-					) : null;
-				})()}
-				<span>{formatRelativeDate(game.dayIndex)}</span>
+					) : (
+						<span>Не адгадана</span>
+					)}
+					{(() => {
+						const hintCount = game.guesses.filter((g) => g.isHint).length;
+						return hintCount > 0 ? (
+							<span>
+								<span className="font-display">{hintCount}</span> падк.
+							</span>
+						) : null;
+					})()}
+					<span>{formatRelativeDate(game.dayIndex)}</span>
+				</div>
 			</Typography>
 		</div>
 	);
@@ -95,31 +95,25 @@ export function StatsPageContent({
 					<StatCard label="Макс." value={stats.maxStreak} />
 				</div>
 
-				<Typography
-					variant="heading"
-					as="h2"
-					className="mt-inset-xl mb-flow-lg text-ink"
-				>
-					Размеркаванне спроб
-				</Typography>
+				<div className="mt-inset-xl mb-flow-lg">
+					<Typography variant="heading" as="h2" tone="ink">
+						Размеркаванне спроб
+					</Typography>
+				</div>
 				<DistributionChart distribution={stats.distribution} />
 
-				<Typography
-					variant="heading"
-					as="h2"
-					className="mt-inset-xl mb-flow-lg text-ink"
-				>
-					Гісторыя гульняў
-				</Typography>
+				<div className="mt-inset-xl mb-flow-lg">
+					<Typography variant="heading" as="h2" tone="ink">
+						Гісторыя гульняў
+					</Typography>
+				</div>
 				<div className="bg-card ring-1 ring-rule rounded-2xl px-flow-lg">
 					{history.length === 0 ? (
-						<Typography
-							variant="body"
-							as="div"
-							className="py-inset-lg text-center text-ink-muted"
-						>
-							Пакуль няма гісторыі гульняў
-						</Typography>
+						<div className="py-inset-lg">
+							<Typography variant="body" as="div" tone="muted" align="center">
+								Пакуль няма гісторыі гульняў
+							</Typography>
+						</div>
 					) : (
 						history.map((game) => (
 							<HistoryItem key={game.dayIndex} game={game} />
@@ -142,7 +136,7 @@ export function StatsPageContent({
 							aria-live="polite"
 							className="absolute -top-10 left-1/2 -translate-x-1/2 px-inset-sm py-flow-sm rounded-lg bg-ink text-paper text-xs font-medium whitespace-nowrap shadow-lg"
 						>
-							Скапіравана!
+							Скапіявана
 						</div>
 					)}
 				</div>

@@ -35,7 +35,7 @@ export function HintDisplay({ hint }: HintDisplayProps) {
 			}}
 		>
 			<div className="flex items-baseline gap-flow-sm min-w-0 flex-1">
-				<Typography variant="smallSerif" as="span" className="tracking-[0.2em]">
+				<Typography variant="smallSerif" as="span" spaced>
 					{chars.map((c, idx) =>
 						c.revealed || c.isLast ? (
 							<span key={`${idx}-${c.char}`}>{c.char}</span>
@@ -44,7 +44,7 @@ export function HintDisplay({ hint }: HintDisplayProps) {
 						)
 					)}
 				</Typography>
-				<Typography variant="overline" as="span" className="text-(--muted)">
+				<Typography variant="overline" as="span" tone="muted">
 					{length} {letterLabel}
 				</Typography>
 			</div>

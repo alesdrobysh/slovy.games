@@ -49,7 +49,7 @@ export function HubPageClient({ wrappedYear }: HubPageClientProps) {
 					})}
 					{games.length === 0 && (
 						<div className="col-span-12 py-page-py text-center border-2 border-dashed border-rule rounded-3xl">
-							<Typography variant="caption" className="text-ink-muted">
+							<Typography variant="caption" tone="muted">
 								Новыя выклікі рыхтуюцца для вас...
 							</Typography>
 						</div>

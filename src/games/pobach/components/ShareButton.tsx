@@ -1,12 +1,10 @@
 "use client";
 
-import { Share2 } from "lucide-react";
 import { useMemo } from "react";
 import { generateShareText } from "@/games/pobach/lib/share-text";
 import type { Guess } from "@/games/pobach/types";
-import { Button } from "@/shared/components/ui/Button";
+import { ShareButton as ShareResult } from "@/shared/components/ShareButton";
 import { useDictReady } from "@/shared/hooks/useDictReady";
-import { useShare } from "@/shared/hooks/useShare";
 
 type ShareButtonProps = {
 	dayIndex: number;
@@ -24,20 +22,5 @@ export default function ShareButton({
 		() => generateShareText({ dayIndex, guesses, won }),
 		[dayIndex, guesses, won]
 	);
-	const { share, isSharing } = useShare(text, {
-		game: "pobach",
-		context: "finish",
-	});
-
-	return (
-		<Button
-			onClick={share}
-			disabled={isSharing}
-			variant="solid"
-			color="primary"
-			startIcon={<Share2 size={16} />}
-		>
-			Падзяліцца
-		</Button>
-	);
+	return <ShareResult game="pobach" text={text} />;
 }

@@ -5,7 +5,7 @@
 
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import GiveUpModal from "@/games/pobach/components/GiveUpModal";
+import GiveUpModal from "@/shared/components/GiveUpModal";
 
 describe("GiveUpModal Component", () => {
 	const mockOnConfirm = jest.fn();
@@ -25,7 +25,7 @@ describe("GiveUpModal Component", () => {
 			/>
 		);
 
-		expect(screen.getByText("Ўпэўнены?")).toBeInTheDocument();
+		expect(screen.getByText("Вы ўпэўнены?")).toBeInTheDocument();
 		expect(
 			screen.getByText("Калі вы здасцеся, серыя перамог пачнецца спачатку")
 		).toBeInTheDocument();
