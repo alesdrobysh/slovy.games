@@ -30,7 +30,7 @@
 		"react-dom": "19.2.3"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.4.8",
+		"@biomejs/biome": "2.6.12",
 		"@chromatic-com/storybook": "^5.2.1",
 		"@storybook/addon-a11y": "^10.4.0",
 		"@storybook/addon-docs": "^10.4.0",
