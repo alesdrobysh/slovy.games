@@ -16,8 +16,7 @@ import {
 	updateStatsForDate,
 } from "@/games/valoshka/lib/storage";
 import type { GameState, Puzzle } from "@/games/valoshka/types";
-import { triggerConfetti } from "@/shared/lib/confetti";
-import { vibrate } from "@/shared/lib/haptics";
+import { playResultFeedback } from "@/shared/lib/gameFeedback";
 
 export interface UseGameState extends GameState {
 	wordsOpen: boolean;
@@ -139,13 +138,12 @@ export function useGame(puzzle: Puzzle): UseGameReturn {
 		if (!gameState.vasiliokReached) return;
 		if (!prevVasiliokReached.current) {
 			prevVasiliokReached.current = true;
-			vibrate("long");
 			trackValoshkaVasiliokReached(
 				gameState.foundWords.length,
 				gameState.score,
 				puzzle.date
 			);
-			triggerConfetti("valoshka");
+			playResultFeedback("valoshka", "win");
 		}
 	}, [
 		gameState.vasiliokReached,

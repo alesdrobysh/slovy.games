@@ -22,7 +22,7 @@ import {
 	saveGameState,
 } from "@/games/pobach/lib/storage";
 import type { CurrentGame, Guess } from "@/games/pobach/types";
-import { triggerConfetti } from "@/shared/lib/confetti";
+import { playResultFeedback } from "@/shared/lib/gameFeedback";
 import { vibrate } from "@/shared/lib/haptics";
 
 export interface GameState {
@@ -137,7 +137,7 @@ export function useGame(): UseGameReturn {
 		async (e: React.FormEvent) => {
 			e.preventDefault();
 			const wordToGuess = normalizeGuessWord(input);
-			if (!wordToGuess || loading || won) return;
+			if (!wordToGuess || loading || gameOver) return;
 
 			if (isDuplicateGuess(guesses, wordToGuess)) {
 				vibrate("short");
@@ -216,10 +216,9 @@ export function useGame(): UseGameReturn {
 					const newGuesses = insertGuessSorted(currentGuesses, newGuess);
 					setGuesses(newGuesses);
 					if (newGuess.rank === 1) {
-						vibrate("long");
 						setWon(true);
 						setGameOver(true);
-						triggerConfetti("pobach");
+						playResultFeedback("pobach", "win");
 						trackWin(newGuesses.length);
 						saveGameResult(
 							data.dayIndex,
@@ -245,7 +244,7 @@ export function useGame(): UseGameReturn {
 		[
 			input,
 			loading,
-			won,
+			gameOver,
 			guesses,
 			sessionDayIndex,
 			dayIndex,
@@ -257,7 +256,7 @@ export function useGame(): UseGameReturn {
 	);
 
 	const getHint = useCallback(async () => {
-		if (won || loading) return;
+		if (gameOver || loading) return;
 		const bestRank = guesses.length > 0 ? guesses[0].rank : 100000;
 		const usedRanks = guesses.map((g) => g.rank);
 
@@ -316,10 +315,9 @@ export function useGame(): UseGameReturn {
 			const newGuesses = insertGuessSorted(currentGuesses, newGuess);
 			setGuesses(newGuesses);
 			if (newGuess.rank === 1) {
-				vibrate("long");
 				setWon(true);
 				setGameOver(true);
-				triggerConfetti("pobach");
+				playResultFeedback("pobach", "win");
 				trackWin(newGuesses.length);
 				saveGameResult(data.dayIndex, true, newGuesses.length, 1, newGuesses);
 			}
@@ -330,10 +328,19 @@ export function useGame(): UseGameReturn {
 		} finally {
 			setLoading(false);
 		}
-	}, [won, loading, guesses, sessionDayIndex, dayIndex, trackHint, trackWin]);
+	}, [
+		gameOver,
+		loading,
+		guesses,
+		sessionDayIndex,
+		dayIndex,
+		trackHint,
+		trackWin,
+	]);
 
 	const handleGiveUp = useCallback(async () => {
-		if (dayIndex === null) return;
+		if (dayIndex === null || gameOver || loading) return;
+		setLoading(true);
 
 		try {
 			const { ok, data } = await fetchTargetWord(sessionDayIndex);
@@ -347,12 +354,15 @@ export function useGame(): UseGameReturn {
 
 			const bestRank =
 				guesses.length > 0 ? Math.min(...guesses.map((g) => g.rank)) : 0;
+			playResultFeedback("pobach", "loss");
 			trackGiveUp(guesses.length, bestRank);
 			saveGameResult(dayIndex, false, guesses.length, bestRank, guesses);
 		} catch (error) {
 			console.error("Failed to get target word:", error);
+		} finally {
+			setLoading(false);
 		}
-	}, [dayIndex, sessionDayIndex, guesses, trackGiveUp]);
+	}, [dayIndex, sessionDayIndex, guesses, trackGiveUp, gameOver, loading]);
 
 	return {
 		state: {

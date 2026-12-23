@@ -210,6 +210,9 @@ it("tracks only applied hints and a single surrender", async () => {
 	act(() => result.current.useHint("тэкст"));
 	act(() => result.current.giveUp());
 	act(() => result.current.giveUp());
+	expect(vibrate).toHaveBeenCalledTimes(1);
+	expect(vibrate).toHaveBeenCalledWith("short");
+	expect(triggerConfetti).not.toHaveBeenCalled();
 	act(() => result.current.setInput("мова"));
 	act(() => result.current.submitGuess());
 	expect(

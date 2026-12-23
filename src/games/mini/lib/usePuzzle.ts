@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { playResultFeedback } from "@/shared/lib/gameFeedback";
 import { readProgress } from "./competition";
 import { type Entry, entries } from "./entries";
 import { alphabet, useKeyboard } from "./keyboard";
@@ -77,6 +78,9 @@ export function usePuzzle(
 		if ((key !== "Backspace" && key !== " ") || assisted || complete)
 			update(assisted, complete);
 		setLetters(next.letters);
+		if (complete) {
+			playResultFeedback("mini", "win");
+		}
 		select(next.cell);
 		orient(next.down);
 		try {

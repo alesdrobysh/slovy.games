@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { triggerConfetti } from "@/shared/lib/confetti";
 import MiniPage from "../../app/mini/page";
 import { Mini } from "./components/Mini";
 import clues from "./data/clues.json";
@@ -7,6 +8,7 @@ import { statistics } from "./lib/competition";
 import { entries } from "./lib/entries";
 import { dailyPuzzle } from "./lib/schedule";
 
+jest.mock("@/shared/lib/confetti");
 jest.mock("@/shared/components/Nav", () => ({ Nav: () => null }));
 jest.mock("next/navigation", () => ({
 	notFound: () => {
@@ -41,6 +43,7 @@ test("every white cell has two clued entries with conventional numbering", () =>
 });
 
 beforeEach(() => {
+	jest.mocked(triggerConfetti).mockClear();
 	localStorage.clear();
 	jest.useFakeTimers();
 	jest.setSystemTime(new Date("2026-12-16T10:00:00Z"));
@@ -102,6 +105,7 @@ test("restores a timed legacy solve from the same Minsk date", async () => {
 	);
 	render(<Mini />);
 	expect(await screen.findByLabelText("Вынік")).toHaveTextContent("01:00");
+	expect(triggerConfetti).not.toHaveBeenCalled();
 });
 
 test("midnight in Minsk resets the board and timer in an open tab", () => {
@@ -208,6 +212,8 @@ test("clean solves share only the result and gated link", async () => {
 	for (const c of puzzle.grid.slice(3))
 		if (c !== "#") fireEvent.keyDown(window, { key: c });
 	const result = screen.getByLabelText("Вынік");
+	expect(triggerConfetti).toHaveBeenCalledTimes(1);
+	expect(triggerConfetti).toHaveBeenCalledWith("mini");
 	expect(result).toHaveTextContent("Без падказак");
 	expect(
 		result.compareDocumentPosition(screen.getAllByLabelText(/^Радок /)[0]) &

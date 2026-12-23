@@ -19,7 +19,7 @@ import {
 	collectLemmaGroups,
 	collectLemmas,
 } from "@/games/sakretna/lib/tokenize";
-import { triggerConfetti } from "@/shared/lib/confetti";
+import { playResultFeedback } from "@/shared/lib/gameFeedback";
 import { vibrate } from "@/shared/lib/haptics";
 import type { ArticleToken, GameState, PickedArticle } from "../types";
 
@@ -48,7 +48,7 @@ export function useSakretnaGame(picked: PickedArticle): UseSakretnaGameReturn {
 	const [streak, setStreak] = useState(0);
 	const [ready, setReady] = useState(false);
 	const persistedRef = useRef(false);
-	const analyticsStateRef = useRef(state);
+	const previousStateRef = useRef(state);
 	const observedStateRef = useRef(state);
 
 	// Wait for belmorph dictionary to load
@@ -66,8 +66,11 @@ export function useSakretnaGame(picked: PickedArticle): UseSakretnaGameReturn {
 	useEffect(() => {
 		if (observedStateRef.current === state) return;
 		observedStateRef.current = state;
-		const previous = analyticsStateRef.current;
-		analyticsStateRef.current = state;
+		const previous = previousStateRef.current;
+		previousStateRef.current = state;
+		if (!previous.finishedAt && state.finishedAt) {
+			playResultFeedback("sakretna", state.won ? "win" : "loss");
+		}
 		trackSakretnaTransition(previous, state, date, article.id);
 	}, [state, date, article.id]);
 
@@ -97,7 +100,7 @@ export function useSakretnaGame(picked: PickedArticle): UseSakretnaGameReturn {
 						],
 					}
 				: saved;
-			analyticsStateRef.current = progressToState(progress);
+			previousStateRef.current = progressToState(progress);
 			dispatch({ type: "RESTORE", progress });
 		}
 		persistedRef.current = true;
@@ -112,17 +115,6 @@ export function useSakretnaGame(picked: PickedArticle): UseSakretnaGameReturn {
 			setStreak(recordResult(progress));
 		}
 	}, [state, date, article.id, ready]);
-
-	// Celebrate only a new win, never a restored session.
-	const guessSubmittedRef = useRef(false);
-	useEffect(() => {
-		if (!state.won) return;
-		if (guessSubmittedRef.current) {
-			guessSubmittedRef.current = false;
-			vibrate("long");
-			triggerConfetti("sakretna");
-		}
-	}, [state.won]);
 
 	// errorKey grows with each rejected guess, so back-to-back misses vibrate
 	useEffect(() => {
@@ -153,7 +145,6 @@ export function useSakretnaGame(picked: PickedArticle): UseSakretnaGameReturn {
 		ready,
 		setInput: (value) => dispatch({ type: "SET_INPUT", value }),
 		submitGuess: () => {
-			guessSubmittedRef.current = true;
 			dispatch({
 				type: "SUBMIT_GUESS",
 				articleId: article.id,
