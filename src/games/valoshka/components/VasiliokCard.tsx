@@ -11,9 +11,15 @@ interface VasiliokCardProps {
 	date: string;
 	score: number;
 	maxScore: number;
+	streak: number;
 }
 
-export function VasiliokCard({ date, score, maxScore }: VasiliokCardProps) {
+export function VasiliokCard({
+	date,
+	score,
+	maxScore,
+	streak,
+}: VasiliokCardProps) {
 	const isNewDayAvailable = getMskDateString() !== date;
 	const rank = getRank(score, maxScore);
 	const rankIdx = getRankIndex(score, maxScore);
@@ -23,11 +29,26 @@ export function VasiliokCard({ date, score, maxScore }: VasiliokCardProps) {
 			game="valoshka"
 			won
 			title="Васілёк"
+			streak={streak}
+			share={
+				<ShareButton
+					game="valoshka"
+					text={generateShareText({
+						date,
+						rankName: rank.name,
+						rankIdx,
+						score,
+					})}
+				/>
+			}
 			countdown={{
 				isNewDayAvailable,
 				newGameLabel: "Даступна новая галаваломка",
 			}}
 		>
+			<Typography variant="subheading">
+				{score} / {maxScore}
+			</Typography>
 			<Typography variant="body">
 				Вы дасягнулі найвышэйшага рангу. Цудоўная гульня. Да новых сустрэч з
 				родным словам.
@@ -37,10 +58,6 @@ export function VasiliokCard({ date, score, maxScore }: VasiliokCardProps) {
 				васільком. Бо нашто каласы, калі няма васількоў?»
 				<br />— Максім Багдановіч, «Апокрыф»
 			</Typography>
-			<ShareButton
-				game="valoshka"
-				text={generateShareText({ date, rankName: rank.name, rankIdx, score })}
-			/>
 		</ResultCard>
 	);
 }

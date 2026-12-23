@@ -21,6 +21,7 @@ import { vibrate } from "@/shared/lib/haptics";
 
 export interface UseGameState extends GameState {
 	wordsOpen: boolean;
+	streak: number;
 	shuffleCount: number;
 	successKey: number;
 	companionGridOpen: boolean;
@@ -47,6 +48,7 @@ export function useGame(puzzle: Puzzle): UseGameReturn {
 		puzzle,
 		createInitialState
 	);
+	const [streak, setStreak] = useState(0);
 	const [wordsOpen, setWordsOpen] = useState(false);
 	const [shuffleCount, setShuffleCount] = useState(0);
 	const [successKey, setSuccessKey] = useState(0);
@@ -99,7 +101,9 @@ export function useGame(puzzle: Puzzle): UseGameReturn {
 				vasiliokReached: gameState.vasiliokReached,
 			});
 			const rankIdx = getRankIndex(gameState.score, puzzle.max_score);
-			updateStatsForDate(puzzle.date, rankIdx, gameState.foundWords.length);
+			setStreak(
+				updateStatsForDate(puzzle.date, rankIdx, gameState.foundWords.length)
+			);
 		}
 	}, [
 		gameState.foundWords,
@@ -265,6 +269,7 @@ export function useGame(puzzle: Puzzle): UseGameReturn {
 	return {
 		state: {
 			...gameState,
+			streak,
 			wordsOpen,
 			shuffleCount,
 			successKey,

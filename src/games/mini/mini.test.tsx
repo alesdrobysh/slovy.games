@@ -92,7 +92,7 @@ test.each([
 	expect(screen.getByText("00:00")).toBeInTheDocument();
 });
 
-test("restores a timed legacy solve from the same Minsk date", () => {
+test("restores a timed legacy solve from the same Minsk date", async () => {
 	const { grid, today } = dailyPuzzle();
 	const start = Date.parse("2026-12-15T21:05:00Z");
 	localStorage.setItem(`mini:v1:${grid}`, grid.replaceAll("#", " "));
@@ -101,7 +101,7 @@ test("restores a timed legacy solve from the same Minsk date", () => {
 		JSON.stringify({ start, finish: start + 60000, assisted: false })
 	);
 	render(<Mini />);
-	expect(screen.getByLabelText("Вынік")).toHaveTextContent("01:00");
+	expect(await screen.findByLabelText("Вынік")).toHaveTextContent("01:00");
 });
 
 test("midnight in Minsk resets the board and timer in an open tab", () => {
@@ -198,6 +198,7 @@ test("final reveal is counted and the result freezes across reloads", () => {
 	act(() => jest.advanceTimersByTime(60000));
 	render(<Mini />);
 	expect(screen.getByLabelText("Вынік")).toHaveTextContent("00:00З падказкамі");
+	expect(screen.queryByRole("link", { name: /запар/ })).not.toBeInTheDocument();
 });
 test("clean solves share only the result and gated link", async () => {
 	const puzzle = dailyPuzzle();
@@ -206,7 +207,20 @@ test("clean solves share only the result and gated link", async () => {
 	act(() => jest.advanceTimersByTime(64000));
 	for (const c of puzzle.grid.slice(3))
 		if (c !== "#") fireEvent.keyDown(window, { key: c });
-	expect(screen.getByLabelText("Вынік")).toHaveTextContent("Без падказак");
+	const result = screen.getByLabelText("Вынік");
+	expect(result).toHaveTextContent("Без падказак");
+	expect(
+		result.compareDocumentPosition(screen.getAllByLabelText(/^Радок /)[0]) &
+			Node.DOCUMENT_POSITION_FOLLOWING
+	).toBeTruthy();
+	expect(screen.getByRole("link", { name: /^1 .*запар$/ })).toHaveAttribute(
+		"href",
+		"/mini/stats?show=true"
+	);
+	expect(screen.getByText("Наступная гульня праз")).toBeVisible();
+	expect(
+		screen.getByRole("link", { name: /Паспрабуйце іншыя гульні/ })
+	).toHaveAttribute("href", "/");
 	const share = jest.fn().mockResolvedValue(undefined);
 	Object.defineProperty(navigator, "share", {
 		configurable: true,

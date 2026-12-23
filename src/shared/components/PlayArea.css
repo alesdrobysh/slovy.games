@@ -1,0 +1,122 @@
+.play-area {
+	--edge: max(env(safe-area-inset-bottom), var(--bottom-banner-height, 0px));
+	--room: calc(
+		var(--play-height, 100dvh) -
+		var(--play-top, 0px) -
+		var(--edge) -
+		var(--space-flow-sm)
+	);
+	--board-size: 28rem;
+}
+/* Mobile browser bars can retract during a scroll. Keep Mini sized to
+   the smaller viewport so the grid stays fixed until a real resize. */
+.theme-mini .play-area {
+	--play-height: 100svh;
+}
+.play-area[data-active="true"] {
+	max-height: max(0px, var(--room));
+	min-height: 25.75rem;
+}
+.play-area > :not(.play-board) {
+	flex-shrink: 0;
+}
+.play-board {
+	width: 100%;
+	container-type: inline-size;
+}
+.play-area[data-active="true"] .play-board {
+	container-type: size;
+	height: var(--board-size);
+	min-height: 10rem;
+	display: grid;
+	place-items: center;
+	grid-template-columns: 100%;
+	grid-template-rows: 100%;
+}
+.play-area[data-active="true"] .play-board > * {
+	width: min(100cqw, 100cqh);
+}
+.mini-controls,
+.valoshka-actions {
+	position: sticky;
+	bottom: var(--edge);
+	z-index: 2;
+}
+.valoshka-game .play-area {
+	--board-size: 370px;
+}
+@media (max-height: 520px) {
+	.valoshka-hint:empty {
+		display: none;
+	}
+
+	.play-area[data-active="true"] {
+		min-height: 22rem;
+	}
+	.play-area[data-active="true"]:has(.mini-controls) .play-board {
+		min-height: 8rem;
+	}
+	.mini-controls {
+		row-gap: 0;
+	}
+}
+@media (max-height: 600px) {
+	:is(.theme-mini, .theme-valoshka) .masthead {
+		--masthead-full: var(--masthead-height-compact);
+		--masthead-size: var(--masthead-title-compact);
+	}
+	.valoshka-game {
+		display: flex;
+		flex-direction: column;
+	}
+	.valoshka-main {
+		order: -1;
+	}
+}
+@media (min-width: 500px) and (max-height: 560px) {
+	.play-area[data-active="true"] {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(18.5rem, 1.4fr);
+		max-width: 48rem;
+		max-height: none;
+		min-height: 0;
+		grid-template-rows: auto 1fr;
+		align-items: center;
+		column-gap: var(--space-inset-sm);
+	}
+	.play-area[data-active="true"] .play-board {
+		grid-column: 1;
+		grid-row: 1 / -1;
+		height: clamp(10rem, var(--room), var(--board-size));
+	}
+	.valoshka-main > :first-child {
+		max-width: 48rem;
+	}
+	.valoshka-game .play-area[data-active="true"] {
+		min-height: 0;
+		grid-template-rows: repeat(4, auto);
+	}
+	.mini-controls {
+		align-self: start;
+	}
+}
+@media (max-height: 370px) and (min-width: 500px) {
+	.play-area[data-active="true"] {
+		row-gap: 0;
+		align-items: start;
+	}
+	.play-area[data-active="true"] > :first-child {
+		min-height: var(--control-min-height);
+	}
+	.mini-controls > :first-child,
+	.mini-controls > :first-child button {
+		min-height: 2rem;
+		padding-block: 0;
+	}
+}
+
+@media (max-height: 480px) {
+	.theme-mini .masthead {
+		position: static;
+	}
+}

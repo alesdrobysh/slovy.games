@@ -16,6 +16,7 @@ export default meta;
 type Story = StoryObj<typeof Result>;
 
 export const PersonalRecord: Story = {};
+export const Untimed: Story = { args: { day: 0, run: null } };
 export const Assisted: Story = {
 	args: { run: { ...finishedRun, assisted: true } },
 };

@@ -29,6 +29,7 @@ export function SakretnaPage({ picked }: SakretnaPageProps) {
 	const { article, tokens, titleTokens, date } = picked;
 	const {
 		state,
+		streak,
 		lemmaSet,
 		lockedLemmaSet,
 		ready,
@@ -93,6 +94,17 @@ export function SakretnaPage({ picked }: SakretnaPageProps) {
 		cancelHint();
 	};
 
+	const guessList = (
+		<div className="overflow-hidden rounded-lg border border-rule bg-card">
+			<GuessList
+				articleId={article.id}
+				guesses={state.guesses}
+				tokens={tokens}
+				highlighted={state.highlighted}
+				onSelect={finished ? undefined : setHighlight}
+			/>
+		</div>
+	);
 	const progress = {
 		date,
 		articleId: article.id,
@@ -110,11 +122,17 @@ export function SakretnaPage({ picked }: SakretnaPageProps) {
 			className="mx-auto max-w-3xl lg:max-w-6xl px-4 md:px-8 py-flow-lg md:py-page-py"
 			style={
 				{
-					"--sakretna-dock-space": `calc(${dockHeight}px + var(--keyboard-inset, 0px) + var(--bottom-banner-height, 0px))`,
+					"--sakretna-dock-space": `calc(${finished ? 0 : dockHeight}px + var(--keyboard-inset, 0px) + var(--bottom-banner-height, 0px))`,
 				} as React.CSSProperties
 			}
 		>
-			<div className="flex flex-col gap-flow-lg lg:grid lg:grid-cols-[1fr_320px] lg:gap-inset-xl lg:items-start">
+			<div
+				className={
+					finished
+						? "mx-auto max-w-3xl"
+						: "flex flex-col gap-flow-lg lg:grid lg:grid-cols-[1fr_320px] lg:gap-inset-xl lg:items-start"
+				}
+			>
 				<div className="min-w-0 flex flex-col gap-flow-lg lg:gap-inset-xl pb-(--sakretna-dock-space) md:pb-0">
 					<div className="hidden" aria-hidden="true">
 						<ProgressLine foundLemmas={foundCount} totalLemmas={totalLemmas} />
@@ -122,12 +140,14 @@ export function SakretnaPage({ picked }: SakretnaPageProps) {
 
 					{finished && (
 						<FinishCard
+							streak={streak}
 							mode={state.won ? "win" : "lose"}
 							article={article}
 							progress={progress}
 						/>
 					)}
 
+					{finished && state.guesses.length > 0 && guessList}
 					<section
 						className="bg-card ring-1 ring-rule p-inset-md sm:p-inset-lg"
 						aria-label="Зашыфраваны артыкул"
@@ -191,15 +211,7 @@ export function SakretnaPage({ picked }: SakretnaPageProps) {
 								/>
 							) : (
 								<>
-									<div className="overflow-hidden rounded-lg border border-rule bg-card">
-										<GuessList
-											articleId={article.id}
-											guesses={state.guesses}
-											tokens={tokens}
-											highlighted={state.highlighted}
-											onSelect={setHighlight}
-										/>
-									</div>
+									{guessList}
 									<GuessInput
 										value={state.currentInput}
 										onChange={setInput}

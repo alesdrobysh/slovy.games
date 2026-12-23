@@ -22,7 +22,7 @@ export function ActionButtons({
 	hintCredits,
 }: ActionButtonsProps) {
 	return (
-		<div className="flex items-center justify-center gap-3">
+		<div className="valoshka-actions flex w-full items-center justify-center gap-flow-md *:shrink-0 max-[340px]:gap-flow-xs landscape:max-[600px]:gap-flow-xs bg-paper">
 			<Button
 				variant="outline"
 				color="neutral"

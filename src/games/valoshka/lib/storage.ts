@@ -113,13 +113,14 @@ export function updateStatsForDate(
 	date: string,
 	rankIdx: number,
 	foundCount: number
-): void {
-	if (typeof window === "undefined") return;
+): number {
+	if (typeof window === "undefined") return 0;
 	const stats = loadStats();
 
 	// Only upgrade per-date best
 	const prev = stats.perDateBest[date];
-	if (prev && prev.rankIdx >= rankIdx && prev.foundCount >= foundCount) return;
+	if (prev && prev.rankIdx >= rankIdx && prev.foundCount >= foundCount)
+		return stats.currentStreak;
 
 	const isNew = !prev;
 	stats.perDateBest[date] = { rankIdx, foundCount };
@@ -170,4 +171,5 @@ export function updateStatsForDate(
 	stats.longestStreak = Math.max(longest, stats.longestStreak);
 
 	saveStats(stats);
+	return stats.currentStreak;
 }

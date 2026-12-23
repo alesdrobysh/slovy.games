@@ -90,8 +90,8 @@ export function saveStats(stats: GameStats): void {
 }
 
 /** Persist a day's progress and update aggregate stats. */
-export function recordResult(progress: SavedProgress): void {
-	if (typeof window === "undefined") return;
+export function recordResult(progress: SavedProgress): number {
+	if (typeof window === "undefined") return 0;
 	saveProgress(progress);
 	const stats = loadStats();
 	const isFirstForDate = !stats.datesPlayed.includes(progress.date);
@@ -112,6 +112,7 @@ export function recordResult(progress: SavedProgress): void {
 
 	updateStreaks(stats);
 	saveStats(stats);
+	return stats.currentStreak;
 }
 
 function countAttemptsAndHints(

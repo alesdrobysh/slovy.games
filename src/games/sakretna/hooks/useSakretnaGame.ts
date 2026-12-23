@@ -25,6 +25,7 @@ import type { ArticleToken, GameState, PickedArticle } from "../types";
 
 export interface UseSakretnaGameReturn {
 	state: GameState;
+	streak: number;
 	tokens: ArticleToken[];
 	lemmaSet: Set<string>;
 	/** Title words and their translations, which no hint may open. */
@@ -44,6 +45,7 @@ export function useSakretnaGame(picked: PickedArticle): UseSakretnaGameReturn {
 		undefined,
 		createInitialState
 	);
+	const [streak, setStreak] = useState(0);
 	const [ready, setReady] = useState(false);
 	const persistedRef = useRef(false);
 	const analyticsStateRef = useRef(state);
@@ -107,7 +109,7 @@ export function useSakretnaGame(picked: PickedArticle): UseSakretnaGameReturn {
 		const progress = stateToProgress(date, article.id, state);
 		saveProgress(progress);
 		if (state.finishedAt) {
-			recordResult(progress);
+			setStreak(recordResult(progress));
 		}
 	}, [state, date, article.id, ready]);
 
@@ -143,6 +145,7 @@ export function useSakretnaGame(picked: PickedArticle): UseSakretnaGameReturn {
 	);
 	const lockedLemmaSet = new Set([...titleLemmaSet, ...translationLemmaSet]);
 	return {
+		streak,
 		state,
 		tokens,
 		lemmaSet,

@@ -35,7 +35,7 @@ export function InputDisplay({
 	const successMsg = SUCCESS_MESSAGES[successKey % SUCCESS_MESSAGES.length];
 
 	return (
-		<div className="flex flex-col items-center gap-1">
+		<div className="flex flex-col items-center gap-flow-xs max-w-full">
 			{/* Toast slot */}
 			<div className="h-6 flex items-center">
 				{errorType ? (
@@ -58,7 +58,7 @@ export function InputDisplay({
 			{/* Input letters */}
 			<div
 				key={`input-${errorKey}`}
-				className={errorType ? "shake" : ""}
+				className={`max-w-full overflow-x-auto ${errorType ? "shake" : ""}`}
 				style={{ minHeight: "44px", display: "flex", alignItems: "center" }}
 			>
 				{cursor ? (

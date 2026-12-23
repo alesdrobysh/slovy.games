@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
-import { expect } from "storybook/test";
+import { expect, waitFor } from "storybook/test";
 import type {
 	Article,
 	ArticleToken,
@@ -212,7 +212,22 @@ export const Hint: Story = {
 		<Fixture progress={saved({ foundLemmas: ["сталіца"], hintsUsed: 1 })} />
 	),
 };
+const checkResult =
+	(won: boolean): Story["play"] =>
+	async ({ canvas }) => {
+		const history = await canvas.findByLabelText("Гісторыя спроб");
+		await expect(history.querySelector("button")).toBeNull();
+		await expect(history.querySelector("li")).toBeVisible();
+		const share = canvas.queryByRole("button", { name: "Падзяліцца" });
+		if (won) {
+			await waitFor(() => expect(share).toBeVisible());
+		} else {
+			await expect(share).toBeNull();
+			await expect(canvas.queryByRole("link", { name: /запар/ })).toBeNull();
+		}
+	};
 export const Win: Story = {
+	play: checkResult(true),
 	args: { picked: PICKED },
 	render: () => (
 		<Fixture
@@ -226,6 +241,7 @@ export const Win: Story = {
 	),
 };
 export const GiveUp: Story = {
+	play: checkResult(false),
 	args: { picked: PICKED },
 	render: () => (
 		<Fixture
@@ -233,6 +249,7 @@ export const GiveUp: Story = {
 				foundLemmas: [
 					...new Set(PICKED.tokens.flatMap((token) => token.lemma ?? [])),
 				],
+				guesses: ["невядома", "горад"],
 				givenUp: true,
 				finishedAt: "2026-08-24T10:04:00Z",
 			})}

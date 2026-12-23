@@ -57,7 +57,7 @@ function GuessRow({
 		</>
 	);
 
-	if (record.hits === 0) {
+	if (!onSelect || record.hits === 0) {
 		return (
 			<output
 				className="flex w-full min-w-0 min-h-(--control-compact-height) items-center gap-flow-sm px-inset-xs text-sm text-ink-muted"
@@ -71,7 +71,7 @@ function GuessRow({
 	return (
 		<button
 			type="button"
-			onClick={() => onSelect?.(record.lemmas)}
+			onClick={() => onSelect(record.lemmas)}
 			aria-label={label}
 			aria-pressed={selected}
 			className={

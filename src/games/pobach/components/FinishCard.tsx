@@ -1,11 +1,8 @@
 "use client";
 
-import { Flame } from "lucide-react";
-import Link from "next/link";
 import { getCurrentDayIndex, getStats } from "@/games/pobach/lib/storage";
 import type { Guess } from "@/games/pobach/types";
 import { FinishCard as ResultCard } from "@/shared/components/FinishCard";
-import { Button } from "@/shared/components/ui/Button";
 import { Typography } from "@/shared/components/ui/Typography";
 import { useDictReady } from "@/shared/hooks/useDictReady";
 import { pluralize } from "@/shared/lib/pluralize";
@@ -41,6 +38,8 @@ export default function FinishCard({
 		<ResultCard
 			game="pobach"
 			won={isWin}
+			streak={streak}
+			share={<ShareButton dayIndex={dayIndex} guesses={guesses} won={isWin} />}
 			title={isWin ? "Адгадана" : targetWord}
 			countdown={{ isNewDayAvailable, newGameLabel: "Даступна новае слова" }}
 			footer={
@@ -54,17 +53,6 @@ export default function FinishCard({
 					? `Вы адгадалі слова за ${attempts} ${pluralize(attempts, "спроба", "accusative")}${hintsCount > 0 ? ` з ${hintsCount} ${pluralize(hintsCount, "падказка", "instrumental")}` : ""}. Заўтра будзе новае слова.`
 					: `Дзякуй за гульню.${hintsCount > 0 ? ` Выкарыстана ${hintsCount} ${pluralize(hintsCount, "падказка")}.` : ""} Заўтра будзе новае слова.`}
 			</Typography>
-
-			{isWin && (
-				<ShareButton dayIndex={dayIndex} guesses={guesses} won={isWin} />
-			)}
-
-			{isWin && streak > 0 && (
-				<Button variant="ghost" color="primary" as={Link} href="/pobach/stats">
-					<Flame size={14} />
-					{streak} {pluralize(streak, "перамога")} запар
-				</Button>
-			)}
 		</ResultCard>
 	);
 }

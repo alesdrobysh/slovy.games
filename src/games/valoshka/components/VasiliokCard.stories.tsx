@@ -19,6 +19,7 @@ const meta = {
 		date: getMskDateString(),
 		score: 400,
 		maxScore: 400,
+		streak: 4,
 	},
 } satisfies Meta<typeof VasiliokCard>;
 

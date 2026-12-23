@@ -30,6 +30,7 @@ describe("GuessList", () => {
 		expect(
 			screen.getByLabelText("аўтамабіль: няма ў артыкуле")
 		).toBeInTheDocument();
+		expect(screen.queryByRole("button")).not.toBeInTheDocument();
 		expect(screen.getByText("✓ 2")).toBeInTheDocument();
 		expect(screen.getByText("× 0")).toBeInTheDocument();
 	});

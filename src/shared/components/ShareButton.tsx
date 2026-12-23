@@ -3,7 +3,13 @@ import { Share2 } from "lucide-react";
 import { Button } from "@/shared/components/ui/Button";
 import type { GameId } from "@/shared/config";
 import { useShare } from "@/shared/hooks/useShare";
-export function ShareButton({ text, game }: { text: string; game: GameId }) {
+export function ShareButton({
+	text,
+	game,
+}: {
+	text: string;
+	game: GameId | "mini";
+}) {
 	const { share, isSharing, shareFeedback } = useShare(text, {
 		game,
 		context: "finish",

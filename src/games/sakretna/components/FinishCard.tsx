@@ -1,18 +1,18 @@
 "use client";
 
-import { CheckCircle2, Frown } from "lucide-react";
 import { FinishCard as ResultCard } from "@/shared/components/FinishCard";
 import { ShareButton } from "@/shared/components/ShareButton";
 import { Typography } from "@/shared/components/ui/Typography";
 import { SAKRETNA_EPOCH_DATE } from "@/shared/config";
 
 import { formatFullDateBel } from "@/shared/lib/formatDate";
-import { dayIndexForDate } from "@/shared/lib/timezone";
+import { dayIndexForDate, getMskDateString } from "@/shared/lib/timezone";
 import { formatAttempts } from "../lib/formatAttempts";
 import type { Article, SavedProgress } from "../types";
 
 interface FinishCardProps {
 	mode: "win" | "lose";
+	streak: number;
 	article: Article;
 	progress: SavedProgress;
 }
@@ -49,31 +49,33 @@ export function buildShareText(
 	].join("\n");
 }
 
-export function FinishCard({ mode, article, progress }: FinishCardProps) {
+export function FinishCard({
+	mode,
+	article,
+	progress,
+	streak,
+}: FinishCardProps) {
 	const shareText = buildShareText(mode, article, progress);
-	const Icon = mode === "win" ? CheckCircle2 : Frown;
-	const accent = mode === "win" ? "text-sakretna" : "text-ink-muted";
-	const title = mode === "win" ? "Так, гэта была правільная назва" : "Адказ";
-
 	return (
 		<ResultCard
 			game="sakretna"
 			won={mode === "win"}
-			title={title}
-			icon={<Icon className={accent} size={28} aria-hidden="true" />}
+			title={mode === "win" ? "Адгадана" : article.title}
+			streak={streak}
+			share={<ShareButton game="sakretna" text={shareText} />}
+			countdown={{
+				isNewDayAvailable: getMskDateString() > progress.date,
+				newGameLabel: "Даступны новы артыкул",
+			}}
 		>
-			<div>
-				<div className="text-ink-muted mb-flow-xs">
-					<Typography variant="overline" as="p">
-						Артыкул
-					</Typography>
-				</div>
-				<div className="text-sakretna">
-					<Typography variant="subheading" as="p">
-						{article.title}
-					</Typography>
-				</div>
-			</div>
+			{mode === "win" && (
+				<Typography variant="subheading" as="p">
+					{article.title}
+				</Typography>
+			)}
+			<Typography variant="body">
+				{formatAttempts(progress.guesses.length)} · {shareDuration(progress)}
+			</Typography>
 			<div className="text-ink-muted text-sm">
 				<a
 					href={article.source}
@@ -89,7 +91,6 @@ export function FinishCard({ mode, article, progress }: FinishCardProps) {
 					</span>
 				)}
 			</div>
-			<ShareButton game="sakretna" text={shareText} />
 		</ResultCard>
 	);
 }

@@ -37,12 +37,13 @@ const baseProgress: SavedProgress = {
 };
 
 export const Win: Story = {
-	args: { mode: "win", article: ARTICLE, progress: baseProgress },
+	args: { mode: "win", streak: 3, article: ARTICLE, progress: baseProgress },
 };
 
 export const Lose: Story = {
 	args: {
 		mode: "lose",
+		streak: 0,
 		article: ARTICLE,
 		progress: { ...baseProgress, won: false, givenUp: true },
 	},

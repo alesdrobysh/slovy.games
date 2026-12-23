@@ -3,6 +3,7 @@
 import { ChevronDown } from "lucide-react";
 import { useGame } from "@/games/valoshka/hooks/useGame";
 import type { Puzzle } from "@/games/valoshka/types";
+import { PlayArea } from "@/shared/components/PlayArea";
 import { Button } from "@/shared/components/ui/Button";
 import { Typography } from "@/shared/components/ui/Typography";
 import { ActionButtons } from "./ActionButtons";
@@ -24,9 +25,19 @@ export function GamePage({ puzzle }: GamePageProps) {
 	const { isOpen: showHowToPlay, close: closeHowToPlay } = useHowToPlay();
 
 	return (
-		<div className="mx-auto max-w-5xl px-5 sm:px-8 select-none font-sans">
+		<div className="valoshka-game mx-auto max-w-5xl px-inset-sm sm:px-inset-xl select-none font-sans">
+			{state.vasiliokReached && (
+				<div className="order-first">
+					<VasiliokCard
+						streak={state.streak}
+						date={puzzle.date}
+						score={state.score}
+						maxScore={puzzle.max_score}
+					/>
+				</div>
+			)}
 			{/* Mobile: collapsible words toggle */}
-			<div className="lg:hidden border-b border-rule py-2">
+			<div className="lg:hidden border-b border-rule py-flow-xs">
 				<Button
 					variant="ghost"
 					color="neutral"
@@ -52,67 +63,58 @@ export function GamePage({ puzzle }: GamePageProps) {
 
 			{/* Mobile: collapsible words panel */}
 			{state.wordsOpen && (
-				<div className="lg:hidden py-flow-sm px-flow-sm max-h-[40vh] overflow-y-auto">
+				<div className="lg:hidden py-flow-sm px-flow-sm max-h-[30dvh] overflow-y-auto">
 					<FoundWordsList words={state.foundWords} pangrams={puzzle.pangrams} />
 				</div>
 			)}
 
 			{/* Main area */}
-			<div className="flex flex-col items-center gap-2 py-2 sm:gap-4 sm:py-4 lg:flex-row lg:items-start lg:gap-14 lg:py-8">
+			<div className="valoshka-main flex flex-col items-center py-flow-sm lg:flex-row lg:items-start lg:gap-14">
 				{/* Left: game controls */}
-				<div className="flex flex-col items-center gap-2 sm:gap-4 w-full max-w-sm lg:max-w-none lg:w-95">
-					{state.vasiliokReached && (
-						<VasiliokCard
-							date={puzzle.date}
-							score={state.score}
-							maxScore={puzzle.max_score}
-						/>
-					)}
+				<div className="w-full max-w-sm lg:shrink-0">
+					<PlayArea active className="items-center gap-flow-xs sm:gap-flow-sm">
+						<div className="w-full">
+							<ProgressBar
+								score={state.score}
+								maxScore={puzzle.max_score}
+								date={puzzle.date}
+								foundCount={state.foundWords.length}
+								totalWords={puzzle.answers.length}
+							/>
+						</div>
 
-					<div className="w-full">
-						<ProgressBar
-							score={state.score}
-							maxScore={puzzle.max_score}
-							date={puzzle.date}
-							foundCount={state.foundWords.length}
-							totalWords={puzzle.answers.length}
-						/>
-					</div>
-
-					<InputDisplay
-						value={state.currentInput}
-						center={puzzle.center}
-						errorType={state.errorType}
-						errorKey={state.errorKey}
-						lastFoundWord={state.lastFoundWord}
-						lastFoundIsPangram={state.lastFoundIsPangram}
-						successKey={state.successKey}
-					/>
-
-					<div className="w-full max-w-sm" style={{ height: "38px" }}>
-						{state.hint.isActive && <HintDisplay hint={state.hint} />}
-					</div>
-
-					<div
-						className="w-full touch-none"
-						style={{ maxWidth: "min(370px, calc(100vw - 60px))" }}
-					>
-						<Cornflower
+						<InputDisplay
+							value={state.currentInput}
 							center={puzzle.center}
-							outer={state.outerLetters}
-							onLetter={actions.handleLetter}
-							shuffleCount={state.shuffleCount}
+							errorType={state.errorType}
+							errorKey={state.errorKey}
+							lastFoundWord={state.lastFoundWord}
+							lastFoundIsPangram={state.lastFoundIsPangram}
+							successKey={state.successKey}
 						/>
-					</div>
 
-					<ActionButtons
-						onDelete={actions.handleDelete}
-						onShuffle={actions.handleShuffle}
-						onSubmit={actions.handleSubmit}
-						onHint={actions.handleStartHint}
-						onOpenGrid={actions.toggleCompanionGrid}
-						hintCredits={state.hintCredits}
-					/>
+						<div className="valoshka-hint w-full max-w-sm h-[38px]">
+							{state.hint.isActive && <HintDisplay hint={state.hint} />}
+						</div>
+
+						<div className="play-board touch-none">
+							<Cornflower
+								center={puzzle.center}
+								outer={state.outerLetters}
+								onLetter={actions.handleLetter}
+								shuffleCount={state.shuffleCount}
+							/>
+						</div>
+
+						<ActionButtons
+							onDelete={actions.handleDelete}
+							onShuffle={actions.handleShuffle}
+							onSubmit={actions.handleSubmit}
+							onHint={actions.handleStartHint}
+							onOpenGrid={actions.toggleCompanionGrid}
+							hintCredits={state.hintCredits}
+						/>
+					</PlayArea>
 				</div>
 
 				{/* Right: found words — desktop only */}

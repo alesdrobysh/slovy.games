@@ -34,10 +34,9 @@ export function Cornflower({
 
 	return (
 		<svg
-			className="ph-no-autocapture"
+			className="ph-no-autocapture w-full"
 			viewBox={`0 0 ${svgSize} ${svgSize}`}
 			style={{
-				width: "100%",
 				height: "auto",
 				overflow: "visible",
 				display: "block",
