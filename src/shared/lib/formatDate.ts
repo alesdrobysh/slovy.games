@@ -1,4 +1,4 @@
-import { getMskDateString } from "@/shared/lib/timezone";
+import { dayIndexForDate, getMskDateString } from "@/shared/lib/timezone";
 
 const MONTHS = [
 	"студзеня",
@@ -31,4 +31,9 @@ export function formatDateBel(isoDate: string): string {
 /** Today's puzzle day (Minsk time), formatted for the masthead. */
 export function formatToday(): string {
 	return formatDateBel(getMskDateString());
+}
+
+export function formatStatsDate(date: string, today: string): string {
+	const daysAgo = dayIndexForDate(date, today);
+	return ["Сёння", "Учора", "Пазаўчора"][daysAgo] ?? formatFullDateBel(date);
 }

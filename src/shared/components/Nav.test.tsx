@@ -61,3 +61,21 @@ describe("Nav", () => {
 		expect(screen.queryByLabelText("Усе гульні")).not.toBeInTheDocument();
 	});
 });
+
+it("keeps Mini stats navigation inside the preview", () => {
+	render(
+		<ThemeProvider>
+			<Nav pathname="/mini/stats" />
+		</ThemeProvider>
+	);
+	expect(screen.getByText("Міні")).toBeInTheDocument();
+	expect(screen.getByLabelText("Усе гульні")).toHaveAttribute(
+		"href",
+		"/mini?show=true"
+	);
+	fireEvent.click(screen.getByLabelText("Меню"));
+	expect(screen.getByText("Статыстыка").closest("a")).toHaveAttribute(
+		"href",
+		"/mini/stats?show=true"
+	);
+});

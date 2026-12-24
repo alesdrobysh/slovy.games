@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import type { GameStats, HistoryRecord } from "@/games/pobach/types";
+import { Nav } from "@/shared/components/Nav";
 import { ThemeProvider } from "@/shared/hooks/useTheme";
 import { StatsPageContent } from "./StatsPageContent";
 
@@ -14,6 +15,7 @@ const meta = {
 					className="theme-pobach"
 					style={{ background: "var(--bg)", minHeight: "100vh" }}
 				>
+					<Nav />
 					<Story />
 				</div>
 			</ThemeProvider>

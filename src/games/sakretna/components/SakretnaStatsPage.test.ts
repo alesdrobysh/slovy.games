@@ -16,6 +16,6 @@ describe("SakretnaStatsPage", () => {
 			startedAt: "2026-08-24T10:00:00.000Z",
 			finishedAt: "2026-08-24T10:03:07.000Z",
 		} as SavedProgress;
-		expect(formatDuration(progress)).toBe("3 хв 7 с");
+		expect(formatDuration(progress)).toBe("03:07");
 	});
 });

@@ -50,8 +50,14 @@ test("completed daily games exclude assisted games from streaks", async () => {
 	});
 	expect(summarize(7, games).streak).toBe(0);
 	render(await visit("true"));
+	expect(
+		screen.getByRole("button", { name: "Падзяліцца статыстыкай" })
+	).toBeInTheDocument();
+	expect(screen.getByText("01:00–01:59").nextElementSibling).toHaveTextContent(
+		"4"
+	);
 	expect(screen.getAllByText("01:00")[0]).toBeInTheDocument();
 	expect(screen.getAllByRole("listitem")[0]).toHaveTextContent(
-		"№5 · нд, 20 снежняЗ падказкамі01:00"
+		"УчораЗ падказкамі01:00"
 	);
 });

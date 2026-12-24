@@ -250,6 +250,7 @@ const tones = {
 	pobach: "text-pobach",
 	valoshka: "text-valoshka",
 	sakretna: "text-sakretna",
+	mini: "text-mini",
 	accent: "text-(--accent)",
 };
 

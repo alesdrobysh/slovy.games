@@ -1,11 +1,11 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useState } from "react";
-import { StatCard } from "@/shared/components/ui/StatCard";
+import { groupDistribution } from "@/shared/components/DistributionChart";
+import { StatsLayout } from "@/shared/components/StatsLayout";
 import { useMinskDate } from "@/shared/hooks/useTodayLabel";
-import { formatDateBel } from "@/shared/lib/formatDate";
+import { formatElapsedTime } from "@/shared/lib/formatElapsedTime";
 import { puzzleDate, puzzleNumber } from "../lib/calendar";
-import { clock, historyFor, summarize } from "../lib/competition";
+import { historyFor, summarize } from "../lib/competition";
 
 export function MiniStats() {
 	const date = useMinskDate();
@@ -28,65 +28,52 @@ export function MiniStats() {
 	}, [today]);
 	const stats = summarize(today, games ?? []);
 	return (
-		<main className="mx-auto max-w-2xl px-inset-sm sm:px-inset-md py-inset-lg grid gap-inset-lg sm:gap-section-gap">
-			{games === null ? (
-				<p>Загрузка…</p>
-			) : games.length === 0 ? (
-				<section className="grid gap-inset-md justify-items-start">
-					<p>
-						Разгадайце першую штодзённую крыжаванку на час, каб убачыць свае
-						вынікі.
-					</p>
-					<Link
-						href="/mini?show=true"
-						className="rounded-md bg-mini text-paper font-bold px-inset-md py-inset-sm"
-					>
-						Гуляць сёння
-					</Link>
-				</section>
-			) : (
-				<>
-					<div className="grid grid-cols-2 sm:grid-cols-3 gap-inset-sm tabular-nums max-sm:[&>div]:p-inset-sm max-sm:[&>div]:justify-between">
-						<StatCard label="Разгадана" value={stats.count} />
-						<StatCard label="Без падказак" value={stats.clean} />
-						<StatCard label="Найлепшы час" value={clock(stats.best)} />
-						<StatCard label="Сярэдні час" value={clock(stats.average)} />
-						<StatCard label="Дзён запар" value={stats.streak} />
-						<StatCard label="Рэкорд серыі" value={stats.longest} />
-					</div>
-					<section>
-						<h2 className="font-display font-bold text-xl pb-inset-sm">
-							Гісторыя гульняў
-						</h2>
-						<ol>
-							{games.map(({ day, seconds, assisted }) => (
-								<li
-									key={day}
-									className="flex justify-between items-center border-t border-rule py-inset-sm gap-flow-sm"
-								>
-									<div>
-										<p className="font-bold">
-											№{day} ·{" "}
-											{day === today ? "Сёння" : formatDateBel(puzzleDate(day))}
-										</p>
-										<p className="text-sm text-ink-muted">
-											{assisted ? "З падказкамі" : "Без падказак"}
-										</p>
-									</div>
-									<strong className="tabular-nums text-mini text-lg">
-										{clock(seconds)}
-									</strong>
-								</li>
-							))}
-						</ol>
-					</section>
-				</>
-			)}
-			<p className="text-sm text-ink-muted">
-				Вынікі захоўваюцца толькі ў гэтым браўзеры. Праверкі і адкрытыя літары
-				пазначаюць гульню як з падказкамі; найлепшы час і серыя ўлічваюць толькі
-				гульні без падказак. Трэніроўкі не ўлічваюцца.
-			</p>
-		</main>
+		<StatsLayout
+			game="mini"
+			played={stats.count}
+			loading={games === null}
+			shareText={[
+				"Мая статыстыка ў «Міні»:",
+				`Разгадана: ${stats.count}`,
+				`Без падказак: ${stats.clean}`,
+				...(stats.clean
+					? [`Найлепшы час: ${formatElapsedTime(stats.best)}`]
+					: []),
+				`Сярэдні час: ${formatElapsedTime(stats.average)}`,
+				`Бягучая серыя: ${stats.streak}`,
+				`Макс. серыя: ${stats.longest}`,
+				"slovy.games",
+			].join("\n")}
+			metrics={[
+				{ label: "Разгадана", value: stats.count },
+				{ label: "Без падказак", value: stats.clean },
+				{
+					label: "Найлепшы час",
+					value: stats.clean ? formatElapsedTime(stats.best) : "—",
+				},
+				{ label: "Сярэдні час", value: formatElapsedTime(stats.average) },
+				{ label: "Серыя", value: stats.streak },
+				{ label: "Макс. серыя", value: stats.longest },
+			]}
+			distribution={{
+				title: "Размеркаванне часу",
+				rows: groupDistribution(
+					(games ?? []).map(({ seconds }) => [seconds, 1] as [number, number]),
+					[
+						["< 01:00", 59],
+						["01:00–01:59", 119],
+						["02:00–02:59", 179],
+						["03:00–04:59", 299],
+						["05:00–09:59", 599],
+						["10:00+", Infinity],
+					]
+				),
+			}}
+			history={(games ?? []).map(({ day, assisted, seconds }) => ({
+				date: puzzleDate(day),
+				description: assisted ? "З падказкамі" : "Без падказак",
+				result: formatElapsedTime(seconds),
+			}))}
+		/>
 	);
 }

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { DistributionChart } from "./DistributionChart";
 
 const meta = {
-	title: "Pobach/DistributionChart",
+	title: "Shared/DistributionChart",
 	component: DistributionChart,
 	parameters: { layout: "padded" },
 	decorators: [
@@ -20,31 +20,14 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof DistributionChart>;
 
-export const Empty: Story = {
-	args: { distribution: {} },
-};
-
-export const SingleBucket: Story = {
-	args: { distribution: { 1: 5 } },
-};
-
-export const AllBuckets: Story = {
+export const Attempts: Story = {
 	args: {
-		distribution: {
-			1: 5,
-			5: 12,
-			20: 8,
-			75: 3,
-			150: 1,
-		},
-	},
-};
-
-export const DominantFirstGuess: Story = {
-	args: {
-		distribution: {
-			1: 42,
-			3: 2,
-		},
+		rows: [
+			{ label: "1", count: 5 },
+			{ label: "2–10", count: 12 },
+			{ label: "11–50", count: 8 },
+			{ label: "51–100", count: 3 },
+			{ label: "101+", count: 0 },
+		],
 	},
 };

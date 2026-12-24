@@ -17,39 +17,9 @@ import { type ReactNode, useEffect, useState } from "react";
 import { Button } from "@/shared/components/ui/Button";
 import { Modal } from "@/shared/components/ui/Modal";
 import { Typography } from "@/shared/components/ui/Typography";
+import { GAME_ROUTES, type GameKey } from "@/shared/gameRoutes";
 import { useTheme } from "@/shared/hooks/useTheme";
 import { useTodayLabel } from "@/shared/hooks/useTodayLabel";
-
-type GameKey = "pobach" | "valoshka" | "sakretna";
-
-const GAME_ROUTES: Record<
-	GameKey,
-	{
-		route: string;
-		title: string;
-		dotClass: string;
-		statsHref: string;
-	}
-> = {
-	pobach: {
-		route: "/pobach",
-		title: "Побач",
-		dotClass: "bg-pobach",
-		statsHref: "/pobach/stats",
-	},
-	valoshka: {
-		route: "/valoshka",
-		title: "Валошка",
-		dotClass: "bg-valoshka",
-		statsHref: "/valoshka/stats",
-	},
-	sakretna: {
-		route: "/sakretna",
-		title: "Сакрэтна",
-		dotClass: "bg-sakretna",
-		statsHref: "/sakretna/stats",
-	},
-};
 
 const GAME_KEYS = Object.keys(GAME_ROUTES) as GameKey[];
 
@@ -63,9 +33,7 @@ const EXPAND_BEFORE_PX = 10;
 
 function getGameKey(pathname: string | null): GameKey | null {
 	if (!pathname) return null;
-	return (
-		GAME_KEYS.find((key) => pathname.startsWith(GAME_ROUTES[key].route)) ?? null
-	);
+	return GAME_KEYS.find((key) => pathname.split("/")[1] === key) ?? null;
 }
 
 export interface NavMenuItem {
@@ -153,7 +121,8 @@ export function Nav({
 	const game = gameKey ? GAME_ROUTES[gameKey] : null;
 	const segments = (pathname ?? "/").split("/");
 	segments.pop();
-	const backHref = segments.join("/") || "/";
+	const backHref =
+		game && segments.length === 2 ? game.route : segments.join("/") || "/";
 
 	const closeMenu = () => setMenuOpen(false);
 	const runAndClose = (action: () => void) => () => {
@@ -264,29 +233,31 @@ export function Nav({
 							Гульні
 						</Typography>
 					</span>
-					{GAME_KEYS.map((key) => (
-						<MenuRow
-							key={key}
-							href={GAME_ROUTES[key].route}
-							onClick={closeMenu}
-							current={key === gameKey}
-						>
-							<span className="flex items-center gap-flow-lg">
-								<span
-									aria-hidden="true"
-									className={`mt-1 size-2.5 rounded-full ${GAME_ROUTES[key].dotClass}`}
-								/>
-								<Typography variant="displaySm" as="span">
-									{GAME_ROUTES[key].title}
-								</Typography>
-								{key === "sakretna" && (
-									<span className="rounded-lg border border-highlight-rule bg-highlight px-inset-sm py-1 text-xs font-extrabold tracking-[0.08em] text-highlight-ink">
-										новае
-									</span>
-								)}
-							</span>
-						</MenuRow>
-					))}
+					{GAME_KEYS.filter((key) => key !== "mini" || gameKey === "mini").map(
+						(key) => (
+							<MenuRow
+								key={key}
+								href={GAME_ROUTES[key].route}
+								onClick={closeMenu}
+								current={key === gameKey}
+							>
+								<span className="flex items-center gap-flow-lg">
+									<span
+										aria-hidden="true"
+										className={`mt-1 size-2.5 rounded-full ${GAME_ROUTES[key].dotClass}`}
+									/>
+									<Typography variant="displaySm" as="span">
+										{GAME_ROUTES[key].title}
+									</Typography>
+									{key === "sakretna" && (
+										<span className="rounded-lg border border-highlight-rule bg-highlight px-inset-sm py-1 text-xs font-extrabold tracking-[0.08em] text-highlight-ink">
+											новае
+										</span>
+									)}
+								</span>
+							</MenuRow>
+						)
+					)}
 
 					<div className="my-flow-sm border-t border-rule" />
 					<MenuRow icon={theme === "light" ? Moon : Sun} onClick={toggleTheme}>

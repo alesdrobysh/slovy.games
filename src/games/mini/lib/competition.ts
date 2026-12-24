@@ -14,12 +14,6 @@ export function duration(run: Run, now: number) {
 	return Math.max(0, Math.floor(((run.finish ?? now) - run.start) / 1000));
 }
 
-export function clock(seconds: number) {
-	return [Math.floor(seconds / 60), seconds % 60]
-		.map((n) => String(n).padStart(2, "0"))
-		.join(":");
-}
-
 // The old calendar reused day numbers. Only trust a legacy run from this Minsk date.
 function legacyRun(day: number, date: string) {
 	const raw = localStorage.getItem(`mini:score:v1:${day}`);

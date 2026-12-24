@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { FinishCard as ResultCard } from "@/shared/components/FinishCard";
 import { ShareButton } from "@/shared/components/ShareButton";
-import { clock, duration, type Run, statistics } from "../lib/competition";
+import { formatElapsedTime } from "@/shared/lib/formatElapsedTime";
+import { duration, type Run, statistics } from "../lib/competition";
 
 export function Timer({ run }: { run: Run }) {
 	const [now, setNow] = useState(run.start);
@@ -14,14 +15,14 @@ export function Timer({ run }: { run: Run }) {
 	}, [run.finish]);
 	return (
 		<div className="text-right font-bold text-mini tabular-nums">
-			{clock(duration(run, now))}
+			{formatElapsedTime(duration(run, now))}
 		</div>
 	);
 }
 
 export function Result({ day, run }: { day: number; run: Run | null }) {
 	const stats = useMemo(() => run && statistics(day, run), [day, run]);
-	const time = run ? clock(duration(run, 0)) : "";
+	const time = run ? formatElapsedTime(duration(run, 0)) : "";
 	const mode = run?.assisted ? "З падказкамі" : "Без падказак";
 	const text =
 		run && stats
