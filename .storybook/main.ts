@@ -11,7 +11,10 @@ const config: StorybookConfig = {
 		"@storybook/addon-mcp",
 	],
 	framework: "@storybook/nextjs-vite",
-	staticDirs: ["../public"],
+	staticDirs: [
+		"../public",
+		{ from: "../node_modules/belmorph/dict", to: "/dict" },
+	],
 	async viteFinal(viteConfig) {
 		const existing = viteConfig.resolve?.alias ?? [];
 		const aliases = Array.isArray(existing)
@@ -23,13 +26,6 @@ const config: StorybookConfig = {
 		viteConfig.resolve = {
 			...viteConfig.resolve,
 			alias: [
-				{
-					find: /^belmorph$/,
-					replacement: path.resolve(
-						process.cwd(),
-						".storybook/mocks/belmorph.ts"
-					),
-				},
 				{
 					find: /^@\/games\/sakretna\/lib\/lemmatize$/,
 					replacement: path.resolve(
