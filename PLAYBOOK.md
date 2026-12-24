@@ -14,7 +14,7 @@ Read this before changing the UI. If the code and this guide disagree, bring the
 
 1. Start with `src/shared/components/ui` for Button, Modal, Typography, Badge, StatCard and ErrorMessage. Add missing variants there instead of overriding components at the call site.
 2. Keep game-specific code in `src/games/<game>/`. Move it to `src/shared/` when a second game needs it.
-3. Use `lucide-react` for icons. Reserve emoji for share text and hub cards.
+3. **No emojis in the UI**, including hub cards. Use `lucide-react` for icons. Emojis are allowed only in outgoing share text.
 
 ## 3. Tokens
 

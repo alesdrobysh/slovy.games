@@ -19,7 +19,8 @@
     }
     .container { max-width: 400px; }
     .icon {
-      font-size: 4rem;
+      width: 4rem;
+      height: 4rem;
       margin-bottom: 1.5rem;
     }
 h1 {
@@ -46,7 +47,9 @@ button {
 </head>
 <body>
   <div class="container">
-    <div class="icon">📡</div>
+    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+      <path d="M2 2l20 20M12 20h.01M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.7M19 12.9a10 10 0 0 0-2-1.6M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8a15 15 0 0 0-11.3-3.7"/>
+    </svg>
     <h1>Няма злучэння</h1>
     <p>Каб гуляць у Побач, патрэбна інтэрнэт-злучэнне. Праверце сваё злучэнне і паспрабуйце зноў.</p>
     <button onclick="location.reload()">Паспрабаваць зноў</button>

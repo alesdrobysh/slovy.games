@@ -18,7 +18,6 @@ export interface GameInfo {
 	description: string;
 	descriptionBel: string;
 	path: string;
-	icon: string;
 	enabled: boolean;
 }
 
@@ -42,7 +41,6 @@ export const GAMES: GameInfo[] = [
 			"Адкрывайце словы ў тэксце і адгадайце назву артыкула беларускай Вікіпедыі.",
 		descriptionBel: "Адгадайце назву артыкула Вікіпедыі",
 		path: "/sakretna",
-		icon: "📕",
 		enabled: true,
 	},
 	{
@@ -53,7 +51,6 @@ export const GAMES: GameInfo[] = [
 			"Адгадайце слова па сэнсе. Чым меншы нумар вашага слова, тым бліжэй вы да адказу.",
 		descriptionBel: "Адгадайце слова па сэнсе",
 		path: "/pobach",
-		icon: "🔍",
 		enabled: true,
 	},
 	{
@@ -64,7 +61,6 @@ export const GAMES: GameInfo[] = [
 			"Складайце словы з сямі літар. У кожным слове павінна быць цэнтральная літара.",
 		descriptionBel: "Складайце словы з сямі літар",
 		path: "/valoshka",
-		icon: "🌸",
 		enabled: true,
 	},
 ];

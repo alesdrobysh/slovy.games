@@ -1,3 +1,4 @@
+import { Star } from "lucide-react";
 import { StatCard } from "@/shared/components/ui/StatCard";
 import { Typography } from "@/shared/components/ui/Typography";
 import { useCountUp } from "@/shared/components/wrapped/useCountUp";
@@ -50,7 +51,7 @@ export function GameSlide({ stats, page }: GameSlideProps) {
 			accentClassName={`${accent} wrapped-game--highlights`}
 		>
 			<div className="wrapped-highlight-shape" aria-hidden="true">
-				★
+				<Star size="1em" fill="currentColor" strokeWidth={0} />
 			</div>
 			<div className="wrapped-slide-title wrapped-reveal">
 				<Typography variant="displayHeading">{name}: найлепшае</Typography>
