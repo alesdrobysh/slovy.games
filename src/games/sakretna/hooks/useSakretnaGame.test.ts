@@ -72,6 +72,11 @@ it("wins when the last rendered title word is guessed", async () => {
 	expect(result.current.state.foundLemmas).toContain("тэкст");
 	expect(loadStats().totalWins).toBe(1);
 	expect(triggerConfetti).toHaveBeenCalledTimes(1);
+	expect(window.scrollTo).toHaveBeenCalledWith({
+		top: 0,
+		left: 0,
+		behavior: "smooth",
+	});
 	expect(vibrate).toHaveBeenCalledWith("long");
 });
 
@@ -92,6 +97,7 @@ it("skips confetti and haptics for a win restored from storage", async () => {
 	await waitFor(() => expect(result.current.ready).toBe(true));
 	expect(result.current.state.won).toBe(true);
 	expect(triggerConfetti).not.toHaveBeenCalled();
+	expect(window.scrollTo).not.toHaveBeenCalled();
 	expect(vibrate).not.toHaveBeenCalled();
 	expect(posthog.capture).not.toHaveBeenCalled();
 });
@@ -213,6 +219,7 @@ it("tracks only applied hints and a single surrender", async () => {
 	expect(vibrate).toHaveBeenCalledTimes(1);
 	expect(vibrate).toHaveBeenCalledWith("short");
 	expect(triggerConfetti).not.toHaveBeenCalled();
+	expect(window.scrollTo).not.toHaveBeenCalled();
 	act(() => result.current.setInput("мова"));
 	act(() => result.current.submitGuess());
 	expect(
