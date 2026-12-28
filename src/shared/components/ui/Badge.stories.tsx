@@ -7,7 +7,7 @@ const meta = {
 	argTypes: {
 		variant: {
 			control: { type: "radio" },
-			options: ["accent", "success", "neutral"],
+			options: ["accent", "success", "neutral", "new"],
 		},
 		children: {
 			control: { type: "text" },
@@ -44,11 +44,17 @@ const specRowStyle = {
 // ─── Variants ─────────────────────────────────────────────────────
 
 const VARIANTS: {
-	variant: "accent" | "success" | "neutral";
+	variant: "accent" | "success" | "neutral" | "new";
 	label: string;
 	spec: string;
 	sample: string;
 }[] = [
+	{
+		variant: "new",
+		label: "new",
+		spec: "Mini homepage badge",
+		sample: "новае",
+	},
 	{
 		variant: "accent",
 		label: "accent",

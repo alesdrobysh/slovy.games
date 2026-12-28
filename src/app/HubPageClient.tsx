@@ -8,7 +8,6 @@ import { useHubState } from "@/shared/hooks/useHubState";
 import { GAMES } from "@/shared/types";
 
 const gamesWithMini = [
-	...GAMES,
 	{
 		id: "mini",
 		name: "Mini",
@@ -18,6 +17,7 @@ const gamesWithMini = [
 		path: "/mini",
 		enabled: true,
 	},
+	...GAMES,
 ];
 
 interface HubPageClientProps {

@@ -1,11 +1,12 @@
 "use client";
 
-import { Grid3X3 } from "lucide-react";
+import { Grid3X3, Sparkles } from "lucide-react";
 import Link from "next/link";
 import posthog from "posthog-js";
 import { CornflowerContour } from "@/shared/components/CornflowerContour";
 import { PobachContour } from "@/shared/components/PobachContour";
 import { SakretnaContour } from "@/shared/components/SakretnaContour";
+import { Badge } from "@/shared/components/ui/Badge";
 import { Typography } from "@/shared/components/ui/Typography";
 import type { GameCardStatus, GameInfo } from "@/shared/types";
 
@@ -126,10 +127,11 @@ export function GameCard({
 							<Typography variant="overline" as="span" tone={gameKey}>
 								{game.name}
 							</Typography>
-							{game.id === "sakretna" && (
-								<span className="rounded-lg border border-highlight-rule bg-highlight px-inset-sm py-1 text-xs font-extrabold tracking-[0.08em] text-highlight-ink">
+							{game.id === "mini" && (
+								<Badge variant="new">
+									<Sparkles size={13} aria-hidden />
 									новае
-								</span>
+								</Badge>
 							)}
 						</div>
 

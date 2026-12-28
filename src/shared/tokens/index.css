@@ -122,6 +122,8 @@
 	--color-highlight: #facc15;
 	--color-highlight-rule: #a16207;
 	--color-highlight-ink: #1c1915;
+	--color-new: #40dfc6;
+	--color-new-ink: #073631;
 	--color-paper: var(--bg);
 	--color-card: var(--surface);
 	--color-secondary: var(--surface-warm);

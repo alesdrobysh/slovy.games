@@ -249,11 +249,6 @@ export function Nav({
 									<Typography variant="displaySm" as="span">
 										{GAME_ROUTES[key].title}
 									</Typography>
-									{key === "sakretna" && (
-										<span className="rounded-lg border border-highlight-rule bg-highlight px-inset-sm py-1 text-xs font-extrabold tracking-[0.08em] text-highlight-ink">
-											новае
-										</span>
-									)}
 								</span>
 							</MenuRow>
 						)
