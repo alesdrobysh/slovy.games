@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { getHubStatus as getMiniHubStatus } from "@/games/mini/lib/hub-status";
 import { getHubStatus as getPobachHubStatus } from "@/games/pobach/lib/hub-status";
 import { getHubStatus as getSakretnaHubStatus } from "@/games/sakretna/lib/hub-status";
 import { getHubStatus as getValoshkaHubStatus } from "@/games/valoshka/lib/hub-status";
 import { dictReady } from "@/shared/lib/pluralize";
 import type { GameHubStatus, GameInfo } from "@/shared/types";
+import { useMinskDate } from "./useTodayLabel";
 
 /** Aggregated hub state for all games */
 export interface HubState {
@@ -24,6 +26,7 @@ export interface HubState {
 /** Each game owns its storage schema and reports status through this
  *  registry, so the hub never has to parse another game's localStorage. */
 const HUB_STATUS_PROVIDERS: Record<string, () => GameHubStatus> = {
+	mini: getMiniHubStatus,
 	pobach: getPobachHubStatus,
 	valoshka: getValoshkaHubStatus,
 	sakretna: getSakretnaHubStatus,
@@ -74,9 +77,11 @@ function defaultStatus(gameId: string): GameHubStatus {
  *  Uses useState + useEffect to avoid hydration mismatch —
  *  always returns empty state on first render. */
 export function useHubState(games: GameInfo[]): HubState {
+	const date = useMinskDate();
 	const [state, setState] = useState<HubState>(() => emptyHubState(games));
 
 	useEffect(() => {
+		if (!date) return;
 		function buildState(): HubState {
 			const statuses = new Map<string, GameHubStatus>();
 			let currentStreak = 0;
@@ -101,7 +106,10 @@ export function useHubState(games: GameInfo[]): HubState {
 			};
 		}
 
-		setState(buildState());
+		const refresh = () => setState(buildState());
+		refresh();
+		window.addEventListener("storage", refresh);
+		window.addEventListener("pageshow", refresh);
 
 		// The dictionary used by `pluralize` may still be loading when the
 		// state above is first built, in which case progress text falls back
@@ -112,8 +120,10 @@ export function useHubState(games: GameInfo[]): HubState {
 		});
 		return () => {
 			cancelled = true;
+			window.removeEventListener("storage", refresh);
+			window.removeEventListener("pageshow", refresh);
 		};
-	}, [games]);
+	}, [games, date]);
 
 	return state;
 }

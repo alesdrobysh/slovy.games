@@ -10,6 +10,10 @@ import { dailyPuzzle } from "./lib/schedule";
 
 jest.mock("@/shared/lib/confetti");
 jest.mock("@/shared/components/Nav", () => ({ Nav: () => null }));
+const mockCookie = jest.fn();
+jest.mock("next/headers", () => ({
+	cookies: async () => ({ get: mockCookie }),
+}));
 jest.mock("next/navigation", () => ({
 	notFound: () => {
 		throw new Error("404");
@@ -21,6 +25,9 @@ test("Mini is opt-in", async () => {
 		MiniPage({ searchParams: Promise.resolve({ show }) });
 	for (const value of [undefined, "false", "1", ["true", "false"]])
 		await expect(visit(value)).rejects.toThrow("404");
+	mockCookie.mockReturnValueOnce({ value: "1" });
+	await expect(visit()).resolves.toBeDefined();
+	expect(mockCookie).toHaveBeenLastCalledWith("mini_beta");
 	render(await visit("true"));
 	expect(screen.getByText("Праверыць")).toBeInTheDocument();
 });

@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { getMskDateString } from "@/shared/lib/timezone";
 import { puzzleDate } from "./calendar";
 
+import { alphabet } from "./keyboard";
+
 const prefix = "mini:score:v2:";
 const pendingPrefix = "mini:assisted:v2:";
 export type Run = {
@@ -52,6 +54,20 @@ function save(day: number, run: Run) {
 }
 
 export function readProgress(storageKey: string, grid: string, day: number) {
+	try {
+		const saved = readBoard(storageKey, grid, day);
+		return saved?.length === grid.length &&
+			[...saved].every(
+				(c, i) => c === " " || (grid[i] !== "#" && alphabet.includes(c))
+			)
+			? saved
+			: null;
+	} catch {
+		return null;
+	}
+}
+
+function readBoard(storageKey: string, grid: string, day: number) {
 	const saved = localStorage.getItem(storageKey);
 	if (saved !== null || localStorage.getItem(prefix + puzzleDate(day)) !== null)
 		return saved;

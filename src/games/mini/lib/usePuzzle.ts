@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { playResultFeedback } from "@/shared/lib/gameFeedback";
 import { readProgress } from "./competition";
 import { type Entry, entries } from "./entries";
-import { alphabet, useKeyboard } from "./keyboard";
+import { useKeyboard } from "./keyboard";
 
 export function usePuzzle(
 	grid: string,
@@ -28,19 +28,14 @@ export function usePuzzle(
 	const solved = [...grid].every((c, i) => c === "#" || letters[i] === c);
 	const full = [...grid].every((c, i) => c === "#" || letters[i] !== " ");
 	useEffect(() => {
-		try {
-			const saved = readProgress(storageKey, grid, day);
-			if (
-				saved?.length === 25 &&
-				[...saved].every((c) => c === " " || alphabet.includes(c))
-			) {
-				setLetters(saved);
-				const empty = grid
-					.split("")
-					.findIndex((c, i) => c !== "#" && saved[i] === " ");
-				if (empty >= 0) select(empty);
-			}
-		} catch {}
+		const saved = readProgress(storageKey, grid, day);
+		if (saved) {
+			setLetters(saved);
+			const empty = grid
+				.split("")
+				.findIndex((c, i) => c !== "#" && saved[i] === " ");
+			if (empty >= 0) select(empty);
+		}
 	}, [storageKey, grid, day]);
 
 	function go(line: Entry) {
