@@ -1,9 +1,10 @@
 "use client";
 
-import { Grid3X3, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import Link from "next/link";
 import posthog from "posthog-js";
 import { CornflowerContour } from "@/shared/components/CornflowerContour";
+import { MiniContour } from "@/shared/components/MiniContour";
 import { PobachContour } from "@/shared/components/PobachContour";
 import { SakretnaContour } from "@/shared/components/SakretnaContour";
 import { Badge } from "@/shared/components/ui/Badge";
@@ -33,9 +34,7 @@ function GameIllustration({
 }) {
 	if (gameId === "mini")
 		return (
-			<Grid3X3
-				aria-hidden
-				strokeWidth={1}
+			<MiniContour
 				className={`${className} opacity-[0.07] dark:opacity-[0.15] text-mini`}
 			/>
 		);

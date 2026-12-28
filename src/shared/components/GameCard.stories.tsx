@@ -76,3 +76,18 @@ export const PobachGivenUp: Story = {
 		progressText: "Не адгадана",
 	},
 };
+
+export const MiniDefault: Story = {
+	args: {
+		game: {
+			id: "mini",
+			name: "Mini",
+			nameBel: "Міні",
+			description:
+				"Разгадайце невялікую крыжаванку па гарызанталі і вертыкалі.",
+			descriptionBel: "Разгадайце міні-крыжаванку",
+			path: "/mini",
+			enabled: true,
+		},
+	},
+};
