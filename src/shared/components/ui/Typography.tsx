@@ -259,7 +259,7 @@ export interface TypographyProps {
 	as?: ElementType;
 	children: ReactNode;
 	dropCap?: boolean;
-	game?: "pobach" | "valoshka" | "sakretna";
+	game?: "pobach" | "valoshka" | "sakretna" | "mini";
 	oldstyleNums?: boolean;
 	tone?: keyof typeof tones;
 	tabular?: boolean;

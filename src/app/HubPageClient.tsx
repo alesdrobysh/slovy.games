@@ -7,13 +7,28 @@ import { WrappedCard } from "@/shared/components/wrapped/WrappedPromotion";
 import { useHubState } from "@/shared/hooks/useHubState";
 import { GAMES } from "@/shared/types";
 
+const gamesWithMini = [
+	...GAMES,
+	{
+		id: "mini",
+		name: "Mini",
+		nameBel: "Міні",
+		description: "Разгадайце невялікую крыжаванку па гарызанталі і вертыкалі.",
+		descriptionBel: "Разгадайце міні-крыжаванку",
+		path: "/mini",
+		enabled: true,
+	},
+];
+
 interface HubPageClientProps {
+	showMini?: boolean;
 	wrappedYear: number | null;
 }
 
-export function HubPageClient({ wrappedYear }: HubPageClientProps) {
-	const hub = useHubState(GAMES);
-	const games = GAMES.filter((g) => g.enabled);
+export function HubPageClient({ wrappedYear, showMini }: HubPageClientProps) {
+	const availableGames = showMini ? gamesWithMini : GAMES;
+	const hub = useHubState(availableGames);
+	const games = availableGames.filter((g) => g.enabled);
 
 	return (
 		<>
@@ -64,8 +79,8 @@ export function HubPageClient({ wrappedYear }: HubPageClientProps) {
 						</Typography>
 						<Typography variant="body" as="p">
 							На сайце «Словы» можна гуляць бясплатна і без рэгістрацыі. Штодня
-							апоўначы паводле мінскага часу ва ўсіх трох гульнях з’яўляюцца
-							новыя заданні.
+							апоўначы паводле мінскага часу ва ўсіх гульнях з’яўляюцца новыя
+							заданні.
 						</Typography>
 					</div>
 					<div className="flex flex-col gap-flow-lg">

@@ -183,6 +183,9 @@
 	color: var(--valoshka);
 }
 
+.typo-drop-cap.game-mini::first-letter {
+	color: var(--mini);
+}
 .typo-drop-cap.game-sakretna::first-letter {
 	color: var(--sakretna);
 }

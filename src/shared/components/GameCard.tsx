@@ -1,5 +1,6 @@
 "use client";
 
+import { Grid3X3 } from "lucide-react";
 import Link from "next/link";
 import posthog from "posthog-js";
 import { CornflowerContour } from "@/shared/components/CornflowerContour";
@@ -29,6 +30,14 @@ function GameIllustration({
 	gameId: string;
 	className?: string;
 }) {
+	if (gameId === "mini")
+		return (
+			<Grid3X3
+				aria-hidden
+				strokeWidth={1}
+				className={`${className} opacity-[0.07] dark:opacity-[0.15] text-mini`}
+			/>
+		);
 	if (gameId === "valoshka") {
 		return (
 			<CornflowerContour
@@ -53,6 +62,29 @@ function GameIllustration({
 	return null;
 }
 
+const cardColors = {
+	mini: [
+		"bg-mini",
+		"shadow-mini/30",
+		"border-mini text-mini hover:bg-mini hover:text-white",
+	],
+	pobach: [
+		"bg-pobach",
+		"shadow-pobach/30",
+		"border-pobach text-pobach hover:bg-pobach hover:text-white",
+	],
+	sakretna: [
+		"bg-sakretna",
+		"shadow-sakretna/30",
+		"border-sakretna text-sakretna hover:bg-sakretna hover:text-white",
+	],
+	valoshka: [
+		"bg-valoshka",
+		"shadow-valoshka/30",
+		"border-valoshka text-valoshka hover:bg-valoshka hover:text-white",
+	],
+};
+
 export function GameCard({
 	game,
 	status,
@@ -61,32 +93,11 @@ export function GameCard({
 }: GameCardProps) {
 	const isCompleted = status === "won" || status === "given_up";
 	const ctaLabel = CTA_LABEL[status];
-	const _isPobach = game.id === "pobach";
-	const accentBg =
-		game.id === "pobach"
-			? "bg-pobach"
-			: game.id === "sakretna"
-				? "bg-sakretna"
-				: "bg-valoshka";
-
-	const accentRing =
-		accentBg === "bg-valoshka"
-			? "shadow-valoshka/30"
-			: accentBg === "bg-sakretna"
-				? "shadow-sakretna/30"
-				: "shadow-pobach/30";
 	const gameKey =
-		game.id === "pobach"
-			? "pobach"
-			: game.id === "sakretna"
-				? "sakretna"
-				: "valoshka";
-	const accentBorderClass =
-		game.id === "pobach"
-			? "border-pobach text-pobach hover:bg-pobach hover:text-white"
-			: game.id === "sakretna"
-				? "border-sakretna text-sakretna hover:bg-sakretna hover:text-white"
-				: "border-valoshka text-valoshka hover:bg-valoshka hover:text-white";
+		game.id === "mini" || game.id === "sakretna" || game.id === "pobach"
+			? game.id
+			: "valoshka";
+	const [accentBg, accentRing, accentBorderClass] = cardColors[gameKey];
 
 	return (
 		<Link

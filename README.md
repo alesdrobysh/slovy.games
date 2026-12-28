@@ -98,4 +98,4 @@ Set local values in `.env.local`.
 | --- | --- |
 | `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST` | Configure PostHog analytics and the ingestion host. |
 | `NEXT_PUBLIC_UNWANTED_FORM_ACTION`, `NEXT_PUBLIC_UNWANTED_WORD_ENTRY`, `NEXT_PUBLIC_UNWANTED_DATE_ENTRY` | Configure the Валошка word reporting form and its word and date fields. |
-| `SAKRETNA_BETA_TOKEN` | Allow the [request proxy](src/proxy.ts) to set the Сакрэтна beta cookie for a matching token. |
+| `MINI_BETA_TOKEN` | Visit `/?beta=<token>` to show Міні on the homepage. The proxy removes the matching parameter and sets `mini_beta=1` for 180 days. |
