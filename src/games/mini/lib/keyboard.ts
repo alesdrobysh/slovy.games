@@ -11,6 +11,7 @@ export function useKeyboard(
 	useEffect(() => {
 		function handle(e: KeyboardEvent) {
 			if (
+				document.querySelector('[role="dialog"]') ||
 				e.altKey ||
 				e.ctrlKey ||
 				e.metaKey ||

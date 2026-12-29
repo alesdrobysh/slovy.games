@@ -1,17 +1,39 @@
 "use client";
+import { useEffect } from "react";
+import { Nav } from "@/shared/components/Nav";
 import { PlayArea } from "@/shared/components/PlayArea";
+import { useModal } from "@/shared/hooks/useModal";
 import { useMinskDate } from "@/shared/hooks/useTodayLabel";
 import { useCompetition } from "../lib/competition";
 import { dailyPuzzle } from "../lib/schedule";
 import { usePuzzle } from "../lib/usePuzzle";
 import { Board } from "./Board";
 import { ActiveClue, ClueList } from "./Clues";
+import { HowToPlay } from "./HowToPlay";
 import { PuzzleControls } from "./PuzzleControls";
 import { Result } from "./Result";
 
+const helpSeen = "mini-how-to-play-seen";
+
 export function Mini() {
 	const date = useMinskDate();
-	return date ? <DailyGame key={date} date={date} /> : null;
+	const { isOpen, open, close } = useModal();
+	useEffect(() => {
+		if (!localStorage.getItem(helpSeen)) open();
+	}, [open]);
+
+	function dismiss() {
+		localStorage.setItem(helpSeen, "true");
+		close();
+	}
+
+	return (
+		<>
+			<Nav onHelpClick={open} />
+			{date && <DailyGame key={date} date={date} />}
+			{isOpen && <HowToPlay onClose={dismiss} />}
+		</>
+	);
 }
 
 function DailyGame({ date }: { date: string }) {

@@ -9,7 +9,13 @@ import { entries } from "./lib/entries";
 import { dailyPuzzle } from "./lib/schedule";
 
 jest.mock("@/shared/lib/confetti");
-jest.mock("@/shared/components/Nav", () => ({ Nav: () => null }));
+jest.mock("@/shared/components/Nav", () => ({
+	Nav: ({ onHelpClick }: { onHelpClick: () => void }) => (
+		<button type="button" onClick={onHelpClick}>
+			Як гуляць
+		</button>
+	),
+}));
 const mockCookie = jest.fn();
 jest.mock("next/headers", () => ({
 	cookies: async () => ({ get: mockCookie }),
@@ -52,6 +58,7 @@ test("every white cell has two clued entries with conventional numbering", () =>
 beforeEach(() => {
 	jest.mocked(triggerConfetti).mockClear();
 	localStorage.clear();
+	localStorage.setItem("mini-how-to-play-seen", "true");
 	jest.useFakeTimers();
 	jest.setSystemTime(new Date("2026-12-16T10:00:00Z"));
 });
@@ -249,4 +256,21 @@ test("clean solves share only the result and gated link", async () => {
 	} finally {
 		Reflect.deleteProperty(navigator, "share");
 	}
+});
+
+test("Mini shows help once and reopens it from navigation", () => {
+	localStorage.removeItem("mini-how-to-play-seen");
+	const view = render(<Mini />);
+	expect(screen.getByRole("dialog")).toBeInTheDocument();
+	fireEvent.keyDown(window, { key: "ж" });
+	expect(
+		localStorage.getItem(dailyPuzzle("2026-12-16").storageKey)?.includes("ж")
+	).toBeFalsy();
+	fireEvent.click(screen.getByLabelText("Закрыць"));
+	expect(screen.queryByRole("dialog")).toBeNull();
+	view.unmount();
+	render(<Mini />);
+	expect(screen.queryByRole("dialog")).toBeNull();
+	fireEvent.click(screen.getByText("Як гуляць"));
+	expect(screen.getByRole("dialog")).toBeInTheDocument();
 });
