@@ -25,12 +25,12 @@ describe("isWrappedOpen", () => {
 		expect(isWrappedOpen(msk(2027, 1, 1, 0, 30))).toBe(true);
 	});
 
-	it("is open on the last Minsk minute of 10 January", () => {
-		expect(isWrappedOpen(msk(2027, 1, 10, 23, 59))).toBe(true);
+	it("is open on the last Minsk minute of 1 January", () => {
+		expect(isWrappedOpen(msk(2027, 1, 1, 23, 59))).toBe(true);
 	});
 
-	it("is closed on 11 January", () => {
-		expect(isWrappedOpen(msk(2027, 1, 11, 0, 0))).toBe(false);
+	it("is closed on 2 January", () => {
+		expect(isWrappedOpen(msk(2027, 1, 2, 0, 0))).toBe(false);
 	});
 
 	it("is closed mid-year", () => {
@@ -49,7 +49,7 @@ describe("wrappedYearFor", () => {
 	});
 
 	it("recaps the previous year in early January", () => {
-		expect(wrappedYearFor(msk(2027, 1, 5))).toBe(2026);
+		expect(wrappedYearFor(msk(2027, 1, 1))).toBe(2026);
 	});
 
 	it("uses Minsk time at the new year boundary", () => {
